@@ -10,15 +10,22 @@ builder.Services.AddOpenApi();
 
 var solutionFolder = Directory.GetParent(Directory.GetCurrentDirectory())!.FullName;
 var storageFolder = Path.Combine(solutionFolder, "storage");
-var todosPath = Path.Combine(storageFolder, "todos.sqlite3"); 
+var todosPath = Path.Combine(storageFolder, "todos.sqlite3");
 var connStr = $"Data Source={todosPath}";
-var authPath = Path.Combine(storageFolder, "auth.sqlite3"); 
+var authPath = Path.Combine(storageFolder, "auth.sqlite3");
 var authConnStr = $"Data Source={authPath}";
 
-builder.Services.AddScoped<IUnitOfWork>(_ => new UnitOfWork(new SQLiteConnection(connStr)));
-builder.Services.AddScoped<IAuthUnitOfWork>(_ => new AuthUnitOfWork(new SQLiteConnection(authConnStr)));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddScoped<IAuthUnitOfWork>(_ => new AuthUnitOfWork(new SQLiteConnection(authConnStr)));
+// builder.Services.AddScoped<IUnitOfWork>(_ => new UnitOfWork(new SQLiteConnection(connStr)));
+builder.Services.AddScoped<IUnitOfWork>(sp =>
+{
+  var user = sp.GetRequiredService<IHttpContextAccessor>().HttpContext?.User;
+  var userId = user.GetUserId();
+  var path = Path.Combine(storageFolder, "tenants", $"{userId}.sqlite3");
+  return new UnitOfWork(new SQLiteConnection($"Data Source={path};Mode=ReadWrite"));
+});
 builder.Services.AddAuthenticationServices();
 builder.Services.AddAuthorizationServices();
 builder.Services.AddAntiforgery();
