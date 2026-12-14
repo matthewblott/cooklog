@@ -1,4 +1,4 @@
-namespace Todos.Extensions;
+namespace Todos.Services;
 
 using System.Security.Claims;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,4 +31,3 @@ public static partial class ServiceCollectionExtensions
     return services;
   }
 }
-

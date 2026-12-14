@@ -1,0 +1,29 @@
+@implements IUsesLayout<Layout, LayoutModel>
+@inherits RazorSliceHttpResult<AntiforgeryTokenSet>
+
+<style>
+  p {
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+    font-size: 1.2rem;
+    text-align: center;
+  }
+</style>
+
+<form method="post" action="/auth/guest" id="sign_in_form">
+  <input type="hidden" name="@Model.FormFieldName" value="@Model.RequestToken">
+</form>
+
+<p>
+  Keep your todos synced <br>and backed up.
+</p>
+<a href="/auth/new" class="outline" role="button">Sign in</a>
+
+<p>
+  Get started right away — <br>no account required.
+</p>
+<button form="sign_in_form" class="outline">Continue as guest</button>
+
+@functions {
+  public LayoutModel LayoutModel => new("Todos");
+}

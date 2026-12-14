@@ -11,14 +11,14 @@ public static partial class Routes
 {
   public static void MapRoutes(IEndpointRouteBuilder app)
   {
-    var routes = app.MapGroup("").RequireAuthorization();
-
-    routes.MapGet("/{userId}/todos", Index);
-    routes.MapGet("/{userId}/todos/new", New);
-    routes.MapPost("/{userId}/todos", Create);
-    routes.MapGet("/{userId}/todos/{todoId}", Edit);
-    routes.MapPut("/{userId}/todos/{todoId}", Update);
-    routes.MapDelete("/{userId}/todos/{todoId}", Delete);
+    var routes = app.MapGroup(string.Empty);
+    
+    routes.MapGet("/todos", Index);
+    routes.MapGet("/todos/new", New);
+    routes.MapPost("/todos", Create);
+    routes.MapGet("/todos/{todoId}", Edit);
+    routes.MapPut("/todos/{todoId}", Update);
+    routes.MapDelete("/todos/{todoId}", Delete);
   }
 
   private static RazorSlice<IndexModel> Index(

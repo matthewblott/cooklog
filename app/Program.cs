@@ -1,6 +1,6 @@
 using System.Data.SQLite;
 using Todos.Features.Todos.Data;
-using Todos.Extensions;
+using Todos.Services;
 using IAuthUnitOfWork = Todos.Features.Auth.Data.IUnitOfWork;
 using AuthUnitOfWork = Todos.Features.Auth.Data.UnitOfWork;
 
@@ -18,14 +18,14 @@ var authConnStr = $"Data Source={authPath}";
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<IAuthUnitOfWork>(_ => new AuthUnitOfWork(new SQLiteConnection(authConnStr)));
-// builder.Services.AddScoped<IUnitOfWork>(_ => new UnitOfWork(new SQLiteConnection(connStr)));
 builder.Services.AddScoped<IUnitOfWork>(sp =>
 {
   var user = sp.GetRequiredService<IHttpContextAccessor>().HttpContext?.User;
-  var userId = user.GetUserId();
+  var userId = user?.GetUserId();
   var path = Path.Combine(storageFolder, "tenants", $"{userId}.sqlite3");
   return new UnitOfWork(new SQLiteConnection($"Data Source={path};Mode=ReadWrite"));
 });
+builder.Services.AddSingleton<IEmailService, EmailService>();
 builder.Services.AddAuthenticationServices();
 builder.Services.AddAuthorizationServices();
 builder.Services.AddAntiforgery();
@@ -39,8 +39,13 @@ app.UseAuthorization();
 app.UseAntiforgery();
 app.UseStaticFiles();
 
+var userRoutes = app.MapGroup("{userId:int}")
+  .RequireAuthorization()
+  .AddEndpointFilter<MatchesSignedInUserFilter>();
+
 Todos.Features.StaticPages.Routes.MapRoutes(app);
 Todos.Features.Auth.Routes.MapRoutes(app);
-Todos.Features.Todos.Routes.MapRoutes(app);
+Todos.Features.Account.Routes.MapRoutes(userRoutes);
+Todos.Features.Todos.Routes.MapRoutes(userRoutes);
 
 app.Run();

@@ -1,0 +1,183 @@
+namespace Todos.Features.Account;
+
+using System.Security.Claims;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using OtpNet;
+using RazorSlices;
+using Features.Auth.Data;
+using Services;
+
+public static partial class Routes
+{
+  static Totp NewTotp(string secret) => new(Base32Encoding.ToBytes(secret), step: 300);
+
+  public static void MapRoutes(IEndpointRouteBuilder app)
+  {
+    var routes = app.MapGroup("account");
+
+    // get    'account',           action: :index,            as: :account
+    routes.MapGet(string.Empty, Index);
+
+    routes.MapGet("/new", New);
+    routes.MapPost("/send", Send);
+    routes.MapGet("/verify", Verify);
+    routes.MapPost("/verify", Create);
+    routes.MapGet("/sign-out", SignOut);
+    routes.MapPost("/sign-out", DeleteSession);
+    
+    // Not implemented yet ...
+    // get    'account/delete',    action: :confirm_delete,   as: :confirm_account_delete
+    // delete 'account',           action: :destroy,          as: :account_destroy
+  }
+
+  private static RazorSlice<AntiforgeryTokenSet> Index(HttpContext context, IAntiforgery antiforgery)
+  {
+    var tokens = antiforgery.GetAndStoreTokens(context);
+    return Slices.Account.Index.Create(tokens);
+  }
+
+  private static RazorSlice<AntiforgeryTokenSet> New(HttpContext context, IAntiforgery antiforgery)
+  {
+    var tokens = antiforgery.GetAndStoreTokens(context);
+    return Slices.Account.New.Create(tokens);
+  }
+
+  private static IResult Send(
+    HttpContext context,
+    IAntiforgery antiforgery,
+    [FromServices] IUnitOfWork work,
+    [FromServices] IEmailService emailService)
+  {
+    var task = context.Request.ReadFormAsync();
+    var form = task.Result;
+    var email = form["email"].ToString().Trim().ToLowerInvariant();
+
+    var users = work.UserRepository.FindByEmail(email);
+
+    if (users.Any())
+    {
+      // Email already in use
+      return Results.BadRequest();
+    }
+
+    var userId = long.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    var secret = Base32Encoding.ToString(KeyGeneration.GenerateRandomKey(20));
+    var user = work.UserRepository.Find(userId);
+
+    user.OtpSecret = secret;
+    user.UpdatedAt = DateTime.Now;
+
+    work.UserRepository.Update(user);
+    work.Commit();
+
+    var code = NewTotp(user.OtpSecret).ComputeTotp();
+
+    Console.WriteLine($"OTP for {email}: {code}");
+    emailService.SendSignInCodeAsync(email.Trim(), code);
+
+    return Results.Redirect($"/{userId}/account/verify");
+  }
+
+  private static RazorSlice<AntiforgeryTokenSet> Verify(HttpContext context, IAntiforgery antiforgery)
+  {
+    var tokens = antiforgery.GetAndStoreTokens(context);
+    return Slices.Account.Verify.Create(tokens);
+  }
+
+  private static IResult Create(HttpContext context, IAntiforgery antiforgery, [FromServices] IUnitOfWork work)
+  {
+    var userId = long.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    var user = work.UserRepository.Find(userId);
+
+    if (!string.IsNullOrEmpty(user.Email))
+    {
+      // Email exists for the currently signed in user
+      return Results.BadRequest();
+    }
+
+    var task = context.Request.ReadFormAsync();
+    var form = task.Result;
+    var code = form["code"].ToString().Trim();
+    var secret = user.OtpSecret;
+
+    if (string.IsNullOrEmpty(secret))
+    {
+      return Results.BadRequest();
+    }
+
+    var isValid = NewTotp(secret).VerifyTotp(code, out _, new VerificationWindow(previous: 1));
+
+    if (!isValid)
+    {
+      // Invalid code
+      return Results.BadRequest();
+    }
+
+    var email = form["email"].ToString().Trim().ToLowerInvariant();
+    var users = work.UserRepository.FindByEmail(email);
+
+    if (users.Any())
+    {
+      // Email already in use
+      return Results.BadRequest();
+    }
+
+    user.Email = email;
+    user.OtpEnabled = true;
+    user.UpdatedAt = DateTime.Now;
+
+    work.UserRepository.Update(user);
+    work.Commit();
+
+    var deviceToken = context.User.FindFirstValue("DeviceToken")!;
+
+    // Same device token and session; only the cookie's claims change.
+    var claims = new List<Claim>
+    {
+      new(ClaimTypes.NameIdentifier, userId.ToString()),
+      new("DeviceToken", deviceToken),
+      new(ClaimTypes.Email, email),
+    };
+
+    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+    context.SignInAsync(new ClaimsPrincipal(identity), new AuthenticationProperties { IsPersistent = true });
+    return Results.Redirect($"/{userId}/todos");
+  }
+
+  private static RazorSlice<AntiforgeryTokenSet> SignOut(HttpContext context, IAntiforgery antiforgery)
+  {
+    var tokens = antiforgery.GetAndStoreTokens(context);
+    return Slices.Account.SignOut.Create(tokens);
+  }
+
+  private static IResult DeleteSession(HttpContext context, IAntiforgery antiforgery, [FromServices] IUnitOfWork work)
+  {
+    var deviceToken = context.User.FindFirstValue("DeviceToken") ?? string.Empty;
+
+    work.SessionRepository.DeleteByToken(deviceToken);
+
+    var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+    var user = work.UserRepository.Find(userId);
+
+    if (string.IsNullOrEmpty(user.Email))
+    {
+      work.UserRepository.Remove(userId);
+    }
+
+    work.Commit();
+    context.SignOutAsync();
+
+    foreach (var cookie in context.Request.Cookies.Keys)
+    {
+      context.Response.Cookies.Delete(cookie);
+    }
+
+    return Results.Redirect($"/auth");
+  }
+
+}

@@ -1,6 +1,8 @@
 @inherits RazorSlice<Todos.Features.Todos.Models.IndexModel>
 @implements IUsesLayout<Layout, LayoutModel>
 
+<a href="/@CurrentUser.UserId/todos/new">New</a> 
+
 <ul>
   @foreach (var todo in Model.Todos)
   {

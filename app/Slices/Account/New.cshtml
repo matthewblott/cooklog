@@ -1,7 +1,7 @@
 @implements IUsesLayout<Layout, LayoutModel>
 @inherits RazorSliceHttpResult<AntiforgeryTokenSet>
 
-<form method="post" action="/add-email">
+<form method="post" action="/@CurrentUser.UserId/account/send">
   <input type="hidden" name="@Model.FormFieldName" value="@Model.RequestToken">
   <label>Email <input type="email" name="email" required autofocus></label>
   <button>Send code</button>

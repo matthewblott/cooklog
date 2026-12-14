@@ -1,0 +1,28 @@
+@implements IUsesLayout<Layout, LayoutModel>
+@inherits RazorSliceHttpResult<AntiforgeryTokenSet>
+
+<a href="/@CurrentUser.UserId/todos/new">New</a>
+
+@if(string.IsNullOrEmpty(CurrentUser.Email))
+{
+  <p>
+    Add an email address and you can sign in on other devices.
+  </p>
+  <a href="/@CurrentUser.UserId/account/new" role="button" class="outline">Add email address</a>
+}
+else
+{
+  <p>
+    Sign out from your account here.
+  </p>
+  <a href="/@CurrentUser.UserId/account/sign-out" role="button" class="outline">Sign Out</a>
+}
+
+<p>
+  Delete your account here.
+</p>
+<a href="/@CurrentUser.UserId/account/delete" role="button" class="outline danger">Delete Account</a>
+
+@functions {
+  public LayoutModel LayoutModel => new("Account");
+}

@@ -1,16 +1,19 @@
 @implements IUsesLayout<Layout, LayoutModel>
 @inherits RazorSliceHttpResult<AntiforgeryTokenSet>
 
-<form method="post" action="/sign-in">
-  <input type="hidden" name="@Model.FormFieldName" value="@Model.RequestToken">
-  <label>Email <input type="email" name="email" required autofocus></label>
-  <button>Send code</button>
-</form>
+<a href="/auth" role="button">Start again</a>
+<br>
 
-<form method="post" action="/sign-in/guest">
-  <button>Guest sign in</button>
+<p>Enter your email address and we’ll send you a code to sign in.</p>
+
+<form method="post" action="/auth/send">
+  <input type="hidden" name="@Model.FormFieldName" value="@Model.RequestToken">
+  <input type="email" name="email" placeholder="alice@example.com" required autofocus>
+  <button>Send code</button>
 </form>
 
 @functions {
   public LayoutModel LayoutModel => new("Sign in");
 }
+
+
