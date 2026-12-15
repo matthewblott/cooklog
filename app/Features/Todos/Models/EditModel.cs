@@ -6,6 +6,6 @@ using Features.Todos.Data.Entities;
 public class EditModel 
 {
   public Todo Todo { get; set; } = new Todo();
-  public AntiforgeryTokenSet Tokens { get; set; }
+  public AntiforgeryTokenSet Tokens { get; set; } = default!;
 }
 

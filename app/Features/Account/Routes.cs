@@ -30,10 +30,9 @@ public static partial class Routes
     routes.MapPost("/delete", DeleteAccount);
   }
 
-  private static RazorSlice<AntiforgeryTokenSet> Index(HttpContext context, IAntiforgery antiforgery)
+  private static RazorSlice Index(HttpContext context)
   {
-    var tokens = antiforgery.GetAndStoreTokens(context);
-    return Slices.Account.Index.Create(tokens);
+    return Slices.Account.Index.Create();
   }
 
   private static RazorSlice<AntiforgeryTokenSet> New(HttpContext context, IAntiforgery antiforgery)
@@ -67,7 +66,7 @@ public static partial class Routes
 
     var userId = long.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     var secret = Base32Encoding.ToString(KeyGeneration.GenerateRandomKey(20));
-    var user = work.UserRepository.Find(userId);
+    var user = work.UserRepository.Find(userId)!;
 
     user.OtpSecret = secret;
     user.UpdatedAt = DateTime.Now;
@@ -97,7 +96,7 @@ public static partial class Routes
     }
 
     var userId = long.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-    var user = work.UserRepository.Find(userId);
+    var user = work.UserRepository.Find(userId)!;
 
     if (!string.IsNullOrEmpty(user.Email))
     {
@@ -173,7 +172,7 @@ public static partial class Routes
     work.SessionRepository.DeleteByToken(deviceToken);
 
     var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-    var user = work.UserRepository.Find(userId);
+    var user = work.UserRepository.Find(userId)!;
 
     if (string.IsNullOrEmpty(user.Email))
     {

@@ -1,5 +1,5 @@
 @implements IUsesLayout<_AppLayout, string>
-@inherits RazorSliceHttpResult<AntiforgeryTokenSet>
+@inherits RazorSlice<AntiforgeryTokenSet>
 
 <form method="post" action="/@CurrentUser.UserId/account/send">
   <input type="hidden" name="@Model.FormFieldName" value="@Model.RequestToken">

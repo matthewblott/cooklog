@@ -6,6 +6,7 @@ using RazorSlices;
 using Features.Todos.Data;
 using Features.Todos.Data.Entities;
 using Models;
+using Services;
 
 public static partial class Routes
 {
@@ -21,18 +22,17 @@ public static partial class Routes
     routes.MapDelete("/todos/{todoId}", Delete);
   }
 
-  private static RazorSlice<IndexModel> Index(
-    int userId,
+  private static RazorSlice<PagedResult<Todo>> Index(
+    int? page,
+    int? size, 
     [FromServices] IUnitOfWork work)
   {
-    var todos = work.TodoRepository.All();
-    var model = new IndexModel { Todos = todos };
+    var model = work.TodoRepository.Page(page ?? 1, size ?? 10, orderBy: nameof(Todo.CreatedAt), true);
 
     return Slices.Todos.Index.Create(model);
   }
 
   private static RazorSlice<NewModel> New(
-    int userid,
     HttpContext context,
     IAntiforgery antiforgery,
     [FromServices] IUnitOfWork work)
@@ -45,9 +45,9 @@ public static partial class Routes
   }
 
   private static IResult Create(
-    int userId,
     IFormCollection form,
     HttpContext context,
+    ICurrentUser user,
     IAntiforgery antiforgery,
     [FromServices] IUnitOfWork work)
   {
@@ -68,17 +68,16 @@ public static partial class Routes
     work.TodoRepository.Add(todo);
     work.Commit();
 
-    return Results.Redirect($"/{userId}/todos");
+    return Results.Redirect($"/{user.UserId}/todos");
   }
 
   private static RazorSlice<EditModel> Edit(
-    int userId,
     int todoId,
     HttpContext context,
     IAntiforgery antiforgery,
     [FromServices] IUnitOfWork work)
   {
-    var todo = work.TodoRepository.Find(todoId);
+    var todo = work.TodoRepository.Find(todoId)!;
     var model = new EditModel
     {
       Todo = todo,
@@ -89,10 +88,10 @@ public static partial class Routes
   }
 
   private static IResult Update(
-    int userId,
     int todoId,
     IFormCollection form,
     HttpContext context,
+    ICurrentUser user,
     IAntiforgery antiforgery,
     [FromServices] IUnitOfWork work)
   {
@@ -117,13 +116,13 @@ public static partial class Routes
     work.TodoRepository.Update(todo);
     work.Commit();
     
-    return Results.Redirect($"/{userId}/todos");
+    return Results.Redirect($"/{user.UserId}/todos");
   }
 
   private static IResult Delete(
-    int userId,
     int todoId,
     HttpContext context,
+    ICurrentUser user,
     IAntiforgery antiforgery,
     [FromServices] IUnitOfWork work)
   {
@@ -135,7 +134,7 @@ public static partial class Routes
     work.TodoRepository.Remove(todoId);
     work.Commit();
     
-    return Results.Redirect($"/{userId}/todos");
+    return Results.Redirect($"/{user.UserId}/todos");
   }
 
 }

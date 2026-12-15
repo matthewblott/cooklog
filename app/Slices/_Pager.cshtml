@@ -1,0 +1,28 @@
+@inherits RazorSlice<Todos.Features.Todos.Data.IPaged>
+
+@using Todos.Features.Todos.Data;
+
+@if (Model.TotalPages > 1)
+{
+  <nav aria-label="Pagination">
+    @if (Model.Prev() is { } prev)
+    {
+      <a href="?page=@prev" rel="prev">Previous</a>
+    }
+    @for (var p = 1; p <= Model.TotalPages; p++)
+    {
+      if (p == Model.PageNumber)
+      {
+        <span aria-current="page">@p</span>
+      }
+      else
+      {
+        <a href="?page=@p">@p</a>
+      }
+    }
+    @if (Model.Next() is { } next)
+    {
+      <a href="?page=@next" rel="next">Next</a>
+    }
+  </nav>
+}

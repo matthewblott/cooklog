@@ -9,7 +9,6 @@ public class MatchesSignedInUserFilter : IEndpointFilter
     EndpointFilterDelegate next)
   {
     var http = context.HttpContext;
-
     var routeUserId = http.GetRouteValue("userId") as string;
     var claimUserId = http.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
