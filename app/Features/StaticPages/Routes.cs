@@ -1,5 +1,7 @@
 namespace Todos.Features.StaticPages;
 
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
 using RazorSlices;
 
 public static partial class Routes
@@ -13,9 +15,30 @@ public static partial class Routes
     app.MapGet("/terms", Terms);
   }
 
-  private static RazorSlice Index()
+  private static IResult Index(HttpContext context)
   {
-    return Slices.StaticPages.Index.Create();
+    var user = context.User;
+
+    if(user is null)
+    {
+      return Slices.StaticPages.Index.Create();
+    }
+    
+    var userValue = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    
+    if(userValue is null)
+    {
+      return Slices.StaticPages.Index.Create();
+    }
+
+    var userId = long.Parse(userValue);
+
+    if(userId == 0)
+    {
+      return Slices.StaticPages.Index.Create();
+    }
+
+    return Results.Redirect($"/{userId}");
   }
 
   private static RazorSlice Info()

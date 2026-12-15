@@ -146,7 +146,7 @@ public static partial class Routes
     }
 
     context.SignInAsync(new ClaimsPrincipal(identity), new AuthenticationProperties { IsPersistent = true });
-    return Results.Redirect($"/{user.UserId}/todos");
+    return Results.Redirect($"/{user.UserId}");
   }
 
   private static IResult Guest(HttpContext context, IAntiforgery antiforgery, [FromServices] IUnitOfWork work)
@@ -179,7 +179,7 @@ public static partial class Routes
     File.Copy(sourceFile, targetFile);
 
     context.SignInAsync(new ClaimsPrincipal(identity), new AuthenticationProperties { IsPersistent = true });
-    return Results.Redirect($"/{userId}/todos");
+    return Results.Redirect($"/{userId}");
   }
 
 }
