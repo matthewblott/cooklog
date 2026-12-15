@@ -1,0 +1,34 @@
+@implements IUsesLayout<_AppLayout, string>
+@inherits RazorSliceHttpResult<AntiforgeryTokenSet>
+
+<style>
+  p {
+    text-align: center;
+  }
+</style>
+
+
+<p>This process cannot be undone. Are you sure you want to delete your account?</p>
+
+<button type="submit" form="delete-account-form" class="outline danger">Delete Account</button>
+
+<form method="post" action="/@CurrentUser.UserId/account/delete" id="delete-account-form">
+  <input type="hidden" name="@Model.FormFieldName" value="@Model.RequestToken">
+</form>
+
+@functions {
+  public string LayoutModel => "Delete Account";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/@CurrentUser.UserId/account" role="button">Account</a>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
+}
+

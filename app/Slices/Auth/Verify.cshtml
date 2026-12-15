@@ -1,4 +1,4 @@
-@implements IUsesLayout<Layout, LayoutModel>
+@implements IUsesLayout<_PublicLayout, string>
 @inherits RazorSliceHttpResult<AntiforgeryTokenSet>
 
 <form method="post" action="/auth/verify">
@@ -9,5 +9,17 @@
 </form>
 
 @functions {
-  public LayoutModel LayoutModel => new("Verify Code");
+  public string LayoutModel => "Verify Code";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/auth" role="button">Start again</a>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
 }

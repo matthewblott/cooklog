@@ -1,7 +1,6 @@
 @inherits RazorSlice<Todos.Features.Todos.Models.IndexModel>
-@implements IUsesLayout<Layout, LayoutModel>
+@implements IUsesLayout<_AppLayout, string>
 
-<a href="/@CurrentUser.UserId/todos/new">New</a> 
 
 <ul>
   @foreach (var todo in Model.Todos)
@@ -15,5 +14,18 @@
 </ul>
 
 @functions {
-  public LayoutModel LayoutModel => new("Todos");
+  public string LayoutModel => "Todos";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/@CurrentUser.UserId" role="button">Home</a>
+        <a href="/@CurrentUser.UserId/todos/new" role="button">New</a>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
 }

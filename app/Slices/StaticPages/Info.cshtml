@@ -1,0 +1,30 @@
+@implements IUsesLayout<_PublicLayout, string>
+
+<style>
+  a {
+    color: blue;
+  }
+  p {
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+    font-size: 1.2rem;
+  }
+</style>
+
+<p>
+  Unless You choose to create an account, Your records are stored securely and are accessible only from this device.
+</p>
+<p>
+  If You delete the app or clear its data, Your records cannot be recovered.
+</p>
+<p>
+  By continuing, you agree to our
+  <a href="/terms">Terms and Conditions</a> and
+  <a href="/privacy">Privacy Policy</a>.
+</p>
+
+<a href="/auth" role="button" class="outline">Continue</a>
+
+@functions {
+  public string LayoutModel => "Information";
+}

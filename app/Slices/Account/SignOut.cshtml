@@ -1,4 +1,4 @@
-@implements IUsesLayout<Layout, LayoutModel>
+@implements IUsesLayout<_AppLayout, string>
 @inherits RazorSliceHttpResult<AntiforgeryTokenSet>
 
 <form method="post" action="/@CurrentUser.UserId/account/sign-out">
@@ -7,6 +7,18 @@
 </form>
 
 @functions {
-  public LayoutModel LayoutModel => new("Sign Out");
+  public string LayoutModel => "Sign Out";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/@CurrentUser.UserId/account" role="button">Account</a>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
 }
 

@@ -19,19 +19,15 @@ public static partial class Routes
   {
     var routes = app.MapGroup("account");
 
-    // get    'account',           action: :index,            as: :account
     routes.MapGet(string.Empty, Index);
-
     routes.MapGet("/new", New);
     routes.MapPost("/send", Send);
     routes.MapGet("/verify", Verify);
     routes.MapPost("/verify", Create);
     routes.MapGet("/sign-out", SignOut);
     routes.MapPost("/sign-out", DeleteSession);
-    
-    // Not implemented yet ...
-    // get    'account/delete',    action: :confirm_delete,   as: :confirm_account_delete
-    // delete 'account',           action: :destroy,          as: :account_destroy
+    routes.MapGet("/delete", Delete);
+    routes.MapPost("/delete", DeleteAccount);
   }
 
   private static RazorSlice<AntiforgeryTokenSet> Index(HttpContext context, IAntiforgery antiforgery)
@@ -52,6 +48,11 @@ public static partial class Routes
     [FromServices] IUnitOfWork work,
     [FromServices] IEmailService emailService)
   {
+    if (!antiforgery.IsRequestValidAsync(context).GetAwaiter().GetResult())
+    {
+      return Results.BadRequest();
+    }
+
     var task = context.Request.ReadFormAsync();
     var form = task.Result;
     var email = form["email"].ToString().Trim().ToLowerInvariant();
@@ -90,6 +91,11 @@ public static partial class Routes
 
   private static IResult Create(HttpContext context, IAntiforgery antiforgery, [FromServices] IUnitOfWork work)
   {
+    if (!antiforgery.IsRequestValidAsync(context).GetAwaiter().GetResult())
+    {
+      return Results.BadRequest();
+    }
+
     var userId = long.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     var user = work.UserRepository.Find(userId);
 
@@ -157,6 +163,11 @@ public static partial class Routes
 
   private static IResult DeleteSession(HttpContext context, IAntiforgery antiforgery, [FromServices] IUnitOfWork work)
   {
+    if (!antiforgery.IsRequestValidAsync(context).GetAwaiter().GetResult())
+    {
+      return Results.BadRequest();
+    }
+
     var deviceToken = context.User.FindFirstValue("DeviceToken") ?? string.Empty;
 
     work.SessionRepository.DeleteByToken(deviceToken);
@@ -175,6 +186,46 @@ public static partial class Routes
     foreach (var cookie in context.Request.Cookies.Keys)
     {
       context.Response.Cookies.Delete(cookie);
+    }
+
+    return Results.Redirect($"/auth");
+  }
+
+  private static RazorSlice<AntiforgeryTokenSet> Delete(HttpContext context, IAntiforgery antiforgery)
+  {
+    var tokens = antiforgery.GetAndStoreTokens(context);
+    return Slices.Account.Delete.Create(tokens);
+  }
+
+  private static IResult DeleteAccount(HttpContext context, IAntiforgery antiforgery, [FromServices] IUnitOfWork work)
+  {
+    if (!antiforgery.IsRequestValidAsync(context).GetAwaiter().GetResult())
+    {
+      return Results.BadRequest();
+    }
+
+    var deviceToken = context.User.FindFirstValue("DeviceToken") ?? string.Empty;
+
+    work.SessionRepository.DeleteByToken(deviceToken);
+
+    var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+    work.UserRepository.Remove(userId);
+
+    work.Commit();
+    context.SignOutAsync();
+
+    foreach (var cookie in context.Request.Cookies.Keys)
+    {
+      context.Response.Cookies.Delete(cookie);
+    }
+
+    var solutionFolder = Directory.GetParent(Directory.GetCurrentDirectory())!.FullName;
+    var storageFolder = Path.Combine(solutionFolder, "storage");
+    var targetFile = Path.Combine(storageFolder, "tenants", $"{userId}.sqlite3");
+    
+    if(File.Exists(targetFile))
+    {
+      File.Delete(targetFile);
     }
 
     return Results.Redirect($"/auth");

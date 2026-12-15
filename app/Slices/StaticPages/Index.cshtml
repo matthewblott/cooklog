@@ -1,9 +1,26 @@
-@implements IUsesLayout<Layout, LayoutModel>
+@implements IUsesLayout<_PublicLayout, string>
 
-<p>
-  This is the home page of the ASP.NET AOT Todos demo application.
-</p>
+<style>
+  .splash-1 {
+    opacity: 0.03;
+    padding-bottom: 10px;
+  }
+
+  .splash-2 {
+    opacity: 0.04;
+    padding-bottom: 10px;
+  }
+  h1 {
+    display: none;
+  }
+</style>
+
+<script>
+  setTimeout(() => {
+    window.location.replace('/info');
+  }, 1000) 
+</script>
 
 @functions {
-  public LayoutModel LayoutModel => new("Home");
+  public string LayoutModel => "Home";
 }

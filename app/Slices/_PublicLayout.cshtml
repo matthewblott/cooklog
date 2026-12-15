@@ -1,0 +1,25 @@
+@inherits RazorLayoutSlice<string>
+@{
+  var controls = await RenderSectionAsync("HeaderControls");
+}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="turbo-cache-control" content="no-cache">
+  <title>@Model - Todos</title>
+  <link rel="stylesheet" href="/css/index.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+
+<body>
+  @(await RenderPartialAsync<_Header, HeaderModel>(new HeaderModel(Model, controls)))
+  <main>
+    @await RenderBodyAsync()
+  </main>
+</body>
+
+</html>

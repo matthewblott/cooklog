@@ -1,0 +1,16 @@
+@implements IUsesLayout<_PublicLayout, string>
+
+<style>
+  p, h2, h3, ul {
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+  }
+</style>
+
+<p>
+  For support issues email <a href="mailto:hello@matthewblott.com">hello@matthewblott.com</a>.
+</p>
+
+@functions {
+  public string LayoutModel => "Support";
+}

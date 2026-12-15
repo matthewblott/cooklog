@@ -42,6 +42,7 @@ app.UseStaticFiles();
 var userRoutes = app.MapGroup("{userId:int}")
   .RequireAuthorization()
   .AddEndpointFilter<MatchesSignedInUserFilter>();
+userRoutes.MapGet(string.Empty, Todos.Slices.Home.Index.Create);
 
 Todos.Features.StaticPages.Routes.MapRoutes(app);
 Todos.Features.Auth.Routes.MapRoutes(app);

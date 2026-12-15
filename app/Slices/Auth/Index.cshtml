@@ -1,4 +1,4 @@
-@implements IUsesLayout<Layout, LayoutModel>
+@implements IUsesLayout<_PublicLayout, string>
 @inherits RazorSliceHttpResult<AntiforgeryTokenSet>
 
 <style>
@@ -25,5 +25,5 @@
 <button form="sign_in_form" class="outline">Continue as guest</button>
 
 @functions {
-  public LayoutModel LayoutModel => new("Todos");
+  public string LayoutModel => "Todos";
 }

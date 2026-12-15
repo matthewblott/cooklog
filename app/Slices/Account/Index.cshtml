@@ -1,7 +1,5 @@
-@implements IUsesLayout<Layout, LayoutModel>
+@implements IUsesLayout<_AppLayout, string>
 @inherits RazorSliceHttpResult<AntiforgeryTokenSet>
-
-<a href="/@CurrentUser.UserId/todos/new">New</a>
 
 @if(string.IsNullOrEmpty(CurrentUser.Email))
 {
@@ -24,5 +22,18 @@ else
 <a href="/@CurrentUser.UserId/account/delete" role="button" class="outline danger">Delete Account</a>
 
 @functions {
-  public LayoutModel LayoutModel => new("Account");
+  public string LayoutModel => "Account";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/@CurrentUser.UserId" role="button">Home</a>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
+
 }

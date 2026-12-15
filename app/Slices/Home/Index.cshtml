@@ -1,0 +1,27 @@
+@implements IUsesLayout<_AppLayout, string>
+
+<p>
+  Proceed to your todos.
+</p>
+
+<a href="/@CurrentUser.UserId/todos" role="button" class="outline">Todos</a>
+
+<input type="hidden" value="@CurrentUser.UserId" data-controller="authenticated">
+
+@functions {
+  public string LayoutModel => "Home";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/@CurrentUser.UserId/account" role="button" data-controller="bridge--button">Account</a>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
+
+}
+

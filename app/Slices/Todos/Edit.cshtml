@@ -1,9 +1,9 @@
 @using Todos.Services
 
 @inherits RazorSlice<Todos.Features.Todos.Models.EditModel>
-@implements IUsesLayout<Layout, LayoutModel>
+@implements IUsesLayout<_AppLayout, string>
 
-<form action="/@CurrentUser.UserId/todos/@Model.Todo.TodoId" method="post">
+<form action="/@CurrentUser.UserId/todos/@Model.Todo.TodoId" method="post" id="save-todo-form">
   <input type="hidden" name="@Model.Tokens.FormFieldName" value="@Model.Tokens.RequestToken">
   <input type="hidden" name="_method" value="PUT">
   <input type="hidden" name="TodoId" value="@Model.Todo.TodoId">
@@ -16,15 +16,28 @@
       @Model.Todo.Details
     </textarea>
   </label>
-  <button>Save</button>
 </form>
 
-<form action="/@CurrentUser.UserId/todos/@Model.Todo.TodoId" method="post">
+<form action="/@CurrentUser.UserId/todos/@Model.Todo.TodoId" method="post" id="delete-todo-form">
   <input type="hidden" name="@Model.Tokens.FormFieldName" value="@Model.Tokens.RequestToken">
   <input type="hidden" name="_method" value="DELETE">
-  <button>Delete</button>
+  <!-- <button>Delete</button> -->
 </form>
 
 @functions {
-  public LayoutModel LayoutModel => new("Edit Todo");
+  public string LayoutModel => "Edit Todo";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/@CurrentUser.UserId/todos" role="button">Todos</a>
+        <button form="delete-todo-form" data-controller="bridge--button">Delete</button>
+        <button form="save-todo-form" data-controller="bridge--button">Save</button>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
 }

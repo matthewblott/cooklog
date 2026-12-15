@@ -1,7 +1,7 @@
 @inherits RazorSlice<Todos.Features.Todos.Models.NewModel>
-@implements IUsesLayout<Layout, LayoutModel>
+@implements IUsesLayout<_AppLayout, string>
 
-<form action="/@CurrentUser.UserId/todos" method="post">
+<form action="/@CurrentUser.UserId/todos" method="post" id="save-todo-form">
   <input type="hidden" name="@Model.Tokens.FormFieldName" value="@Model.Tokens.RequestToken">
   <label>Title
     <input name="Title" value="@Model.Todo.Title">
@@ -11,9 +11,21 @@
       @Model.Todo.Details
     </textarea>
   </label>
-  <button>Save</button>
 </form>
 
 @functions {
-  public LayoutModel LayoutModel => new("New Todo");
+  public string LayoutModel => "New Todo";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/@CurrentUser.UserId/todos" role="button">Todos</a>
+        <button form="save-todo-form" data-controller="bridge--button">Save</button>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
 }
