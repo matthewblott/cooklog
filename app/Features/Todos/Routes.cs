@@ -22,14 +22,27 @@ public static partial class Routes
     routes.MapDelete("/todos/{todoId}", Delete);
   }
 
+  // private static RazorSlice<PagedResult<Todo>> Index(
+  //   int? page,
+  //   int? size, 
+  //   [FromServices] IUnitOfWork work)
+  // {
+  //   var model = work.TodoRepository.Page(page ?? 1, size ?? 10, orderBy: nameof(Todo.CreatedAt), true);
+  //
+  //   return Slices.Todos.Index.Create(model);
+  // }
+
   private static RazorSlice<PagedResult<Todo>> Index(
     int? page,
-    int? size, 
+    int? size,
+    [FromHeader(Name = "Turbo-Frame")] string? turboFrame,
     [FromServices] IUnitOfWork work)
   {
     var model = work.TodoRepository.Page(page ?? 1, size ?? 10, orderBy: nameof(Todo.CreatedAt), true);
 
-    return Slices.Todos.Index.Create(model);
+    return turboFrame is null
+      ? Slices.Todos.Index.Create(model)
+      : Slices.Todos._Frame.Create(model);
   }
 
   private static RazorSlice<NewModel> New(

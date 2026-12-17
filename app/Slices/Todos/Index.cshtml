@@ -1,16 +1,12 @@
 @inherits RazorSlice<Todos.Features.Todos.Data.PagedResult<Todos.Features.Todos.Data.Entities.Todo>>
+
 @implements IUsesLayout<_AppLayout, string>
 
-<ul>
-  @foreach (var todo in Model.Items)
-  {
-    <li>
-      <a href="/@CurrentUser.UserId/todos/@todo.TodoId">
-        @todo.Title
-      </a>
-    </li>
-  }
-</ul>
+@using Todos.Slices.Todos;
+
+<section id="todos_element">
+  @await RenderPartialAsync(_TodoPage.Create(Model))
+</section>
 
 @functions {
   public string LayoutModel => "Todos";
@@ -29,4 +25,3 @@
   }
 }
 
-@await RenderPartialAsync(_Pager.Create(Model))

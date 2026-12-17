@@ -1,0 +1,18 @@
+@inherits RazorSlice<Todos.Features.Todos.Data.PagedResult<Todos.Features.Todos.Data.Entities.Todo>>
+
+@using Todos.Slices.Todos;
+@using Todos.Features.Todos.Data
+
+@foreach (var todo in Model.Items)
+{
+  @await RenderPartialAsync(_Todo.Create(todo))
+}
+@if (Model.Next() is { } next)
+{
+  <turbo-frame id="pagination_@(next)"
+               src="/@CurrentUser.UserId/todos?page=@next"
+               loading="lazy"
+               target="_top">
+    Loading more...
+  </turbo-frame>
+}
