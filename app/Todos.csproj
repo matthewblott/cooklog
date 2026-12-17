@@ -4,13 +4,20 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <PublishAot>true</PublishAot>
+    <PublishAot Condition="'$(Configuration)' != 'Debug'">true</PublishAot>
     <RootNamespace>Todos</RootNamespace>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
 
     <!-- See "Route-handler TempData" at:
     https://github.com/DamianEdwards/RazorSlices -->
-    <NoWarn>$(NoWarn);RSLICE0200</NoWarn>
+    <!-- <NoWarn>$(NoWarn);RSLICE0200</NoWarn> -->
   </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PublishTrimmed>true</PublishTrimmed>
+    <PublishSingleFile>true</PublishSingleFile>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Dapper" Version="2.1.*" />
     <PackageReference Include="Dapper.Extensions.SQLite" Version="5.6.*" />
