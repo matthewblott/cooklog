@@ -1,6 +1,6 @@
 @using Todos.Services
 
-@inherits RazorSlice<Todos.Features.Todos.Models.EditModel>
+@inherits RazorSlice<EditModel>
 @implements IUsesLayout<_AppLayout, string>
 
 <form action="/@CurrentUser.UserId/todos/@Model.Todo.TodoId" method="post" id="save-todo-form">

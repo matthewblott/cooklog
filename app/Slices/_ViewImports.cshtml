@@ -5,8 +5,12 @@
 @using Microsoft.AspNetCore.Http.HttpResults;
 @using Microsoft.AspNetCore.Razor;
 @using RazorSlices;
-@using Todos.Services
+@using Todos.Features.Todos.Data;
+@using Todos.Features.Todos.Data.Entities;
+@using Todos.Features.Todos.Models;
+@using Todos.Services;
 @using Todos.Slices;
+
 @inject ICurrentUser CurrentUser
 
 @tagHelperPrefix __disable_tagHelpers__:

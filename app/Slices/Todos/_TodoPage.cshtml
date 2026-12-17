@@ -1,7 +1,6 @@
-@inherits RazorSlice<Todos.Features.Todos.Data.PagedResult<Todos.Features.Todos.Data.Entities.Todo>>
+@inherits RazorSlice<PagedResult<Todo>>
 
 @using Todos.Slices.Todos;
-@using Todos.Features.Todos.Data
 
 @foreach (var todo in Model.Items)
 {
