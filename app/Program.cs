@@ -32,12 +32,21 @@ builder.Services.AddAntiforgery();
 
 var app = builder.Build();
 
+Asset.Init(app.Environment.WebRootFileProvider, cache: !app.Environment.IsDevelopment());
+
 app.UseHttpMethodOverride(new HttpMethodOverrideOptions { FormFieldName = "_method" });
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+  OnPrepareResponse = ctx =>
+  {
+    if (ctx.Context.Request.Query.ContainsKey("v"))
+      ctx.Context.Response.Headers.CacheControl = "public,max-age=31536000,immutable";
+  }
+});
 
 var userRoutes = app.MapGroup("{userId:int}")
   .RequireAuthorization()
