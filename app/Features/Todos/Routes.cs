@@ -22,16 +22,6 @@ public static partial class Routes
     routes.MapDelete("/todos/{todoId}", Delete);
   }
 
-  // private static RazorSlice<PagedResult<Todo>> Index(
-  //   int? page,
-  //   int? size, 
-  //   [FromServices] IUnitOfWork work)
-  // {
-  //   var model = work.TodoRepository.Page(page ?? 1, size ?? 10, orderBy: nameof(Todo.CreatedAt), true);
-  //
-  //   return Slices.Todos.Index.Create(model);
-  // }
-
   private static RazorSlice<PagedResult<Todo>> Index(
     int? page,
     int? size,

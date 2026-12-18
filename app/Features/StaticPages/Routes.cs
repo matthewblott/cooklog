@@ -41,9 +41,30 @@ public static partial class Routes
     return Results.Redirect($"/{userId}");
   }
 
-  private static RazorSlice Info()
+  private static IResult Info(HttpContext context)
   {
-    return Slices.StaticPages.Info.Create();
+    var user = context.User;
+
+    if(user is null)
+    {
+      return Slices.StaticPages.Info.Create();
+    }
+    
+    var userValue = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    
+    if(userValue is null)
+    {
+      return Slices.StaticPages.Info.Create();
+    }
+
+    var userId = long.Parse(userValue);
+
+    if(userId == 0)
+    {
+      return Slices.StaticPages.Info.Create();
+    }
+
+    return Results.Redirect($"/{userId}");
   }
 
   private static RazorSlice Privacy()

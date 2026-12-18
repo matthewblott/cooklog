@@ -16,6 +16,7 @@ var authPath = Path.Combine(storageFolder, "auth.sqlite3");
 var authConnStr = $"Data Source={authPath}";
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<NativeApp>();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<IAuthUnitOfWork>(_ => new AuthUnitOfWork(new SQLiteConnection(authConnStr)));
 builder.Services.AddScoped<IUnitOfWork>(sp =>

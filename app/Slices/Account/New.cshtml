@@ -1,10 +1,12 @@
 @implements IUsesLayout<_AppLayout, string>
 @inherits RazorSlice<AntiforgeryTokenSet>
 
+<p>Enter your email address and we’ll send you a code to enter.</p>
+
 <form method="post" action="/@CurrentUser.UserId/account/send">
   <input type="hidden" name="@Model.FormFieldName" value="@Model.RequestToken">
-  <label>Email <input type="email" name="email" required autofocus></label>
-  <button>Send code</button>
+  <input type="email" name="email" placeholder="alice@example.com" required>
+  <button data-controller="bridge--button" class="hotwire-native-hidden">Send Code</button>
 </form>
 
 @functions {

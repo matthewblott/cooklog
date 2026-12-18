@@ -1,11 +1,18 @@
 @implements IUsesLayout<_AppLayout, string>
 @inherits RazorSlice<AntiforgeryTokenSet>
+@{
+  var email = HttpContext?.Request.Query["email"].ToString() ?? string.Empty; 
+}
+
+<p>
+  We've sent you a code. Enter it below to finish registering your email address.
+</p>
 
 <form method="post" action="/@CurrentUser.UserId/account/verify">
   <input type="hidden" name="@Model.FormFieldName" value="@Model.RequestToken">
-  <label>Email <input type="email" name="email" required autofocus></label>
-  <label>Code <input name="code" inputmode="numeric" autocomplete="one-time-code" required autofocus></label>
-  <button>Sign in</button>
+  <input type="email" name="email" placeholder="alice@example.com" value="@email" required>
+  <input type="number" inputmode="numeric" name="code" placeholder="123456" required autofocus>
+  <button data-controller="bridge--button" class="hotwire-native-hidden">Verify Code</button>
 </form>
 
 @functions {

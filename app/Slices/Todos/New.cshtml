@@ -4,10 +4,10 @@
 <form action="/@CurrentUser.UserId/todos" method="post" id="save-todo-form">
   <input type="hidden" name="@Model.Tokens.FormFieldName" value="@Model.Tokens.RequestToken">
   <label>Title
-    <input name="Title" value="@Model.Todo.Title">
+    <input name="Title" value="@Model.Todo.Title" required>
   </label>
   <label>Details
-    <textarea name="Details">
+    <textarea name="Details" required>
       @Model.Todo.Details
     </textarea>
   </label>

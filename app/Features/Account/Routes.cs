@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using OtpNet;
 using RazorSlices;
 using Features.Auth.Data;
@@ -76,13 +77,15 @@ public static partial class Routes
 
     var code = NewTotp(user.OtpSecret).ComputeTotp();
 
-    Console.WriteLine($"OTP for {email}: {code}");
     emailService.SendSignInCodeAsync(email.Trim(), code);
 
-    return Results.Redirect($"/{userId}/account/verify");
+    var url = QueryHelpers.AddQueryString($"/{userId}/account/verify", "email", email);
+
+    return Results.Redirect(url);
+
   }
 
-  private static RazorSlice<AntiforgeryTokenSet> Verify(HttpContext context, IAntiforgery antiforgery)
+  private static RazorSlice<AntiforgeryTokenSet> Verify(string email, HttpContext context, IAntiforgery antiforgery)
   {
     var tokens = antiforgery.GetAndStoreTokens(context);
     return Slices.Account.Verify.Create(tokens);

@@ -6,7 +6,7 @@
 <form method="post" action="/auth/send">
   <input type="hidden" name="@Model.FormFieldName" value="@Model.RequestToken">
   <input type="email" name="email" placeholder="alice@example.com" required autofocus>
-  <button>Send code</button>
+  <button data-controller="bridge--button" class="hotwire-native-hidden">Send Code</button>
 </form>
 
 @functions {

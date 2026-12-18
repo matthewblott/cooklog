@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using OtpNet;
 using RazorSlices;
 using Features.Auth.Data;
@@ -29,8 +30,17 @@ public static partial class Routes
     routes.MapPost("/guest", Guest);
   }
 
-  private static RazorSlice<AntiforgeryTokenSet> Index(HttpContext context, IAntiforgery antiforgery)
+  private static IResult Index(HttpContext context, IAntiforgery antiforgery)
   {
+    var user = context.User;
+    var userValue = user?.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? 0.ToString();
+    var userId = long.Parse(userValue);
+
+    if(userId > 0)
+    {
+      return Results.Redirect($"/{userId}");
+    }
+
     var tokens = antiforgery.GetAndStoreTokens(context);
     return Slices.Auth.Index.Create(tokens);
   }
@@ -73,14 +83,16 @@ public static partial class Routes
 
     var code = NewTotp(user.OtpSecret).ComputeTotp();
 
-    Console.WriteLine($"OTP for {email}: {code}");
     emailService.SendSignInCodeAsync(email.Trim(), code);
 
-    return Results.Redirect("/auth/verify");
+    var url = QueryHelpers.AddQueryString("/auth/verify", "email", email);
+
+    return Results.Redirect(url);
   }
 
-  private static RazorSlice<AntiforgeryTokenSet> Verify(HttpContext context, IAntiforgery antiforgery)
+  private static RazorSlice<AntiforgeryTokenSet> Verify(string email, HttpContext context, IAntiforgery antiforgery)
   {
+    Console.WriteLine($"Email from the query string is : {email}");
     var tokens = antiforgery.GetAndStoreTokens(context);
     return Slices.Auth.Verify.Create(tokens);
   }
