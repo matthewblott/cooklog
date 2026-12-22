@@ -1,4 +1,4 @@
-namespace Todos.Generators;
+namespace Cooklog.Generators;
 
 using System;
 using System.Collections.Generic;
@@ -9,8 +9,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 [Generator]
 public sealed class AuthEntityGenerator : IIncrementalGenerator
 {
-  private const string generatorsNamespace = "Todos.Generators";
-  private const string dataNamespace = "Todos.Features.Auth.Data";
+  private const string generatorsNamespace = "Cooklog.Generators";
+  private const string dataNamespace = "Cooklog.Features.Auth.Data";
   private const string entitiesNamespace = $"{dataNamespace}.Entities";
   private const string repositoriesNamespace = $"{dataNamespace}.Repositories";
   private const string implementationsNamespace = $"{repositoriesNamespace}.Implementations";

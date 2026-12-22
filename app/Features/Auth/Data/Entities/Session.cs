@@ -1,4 +1,4 @@
-namespace Todos.Features.Auth.Data.Entities;
+namespace Cooklog.Features.Auth.Data.Entities;
 
 [AuthEntity]
 public partial class Session

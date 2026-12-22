@@ -1,4 +1,4 @@
-namespace Todos.Features.Auth.Data.Repositories.Interfaces;
+namespace Cooklog.Features.Auth.Data.Repositories.Interfaces;
 
 using Entities;
 

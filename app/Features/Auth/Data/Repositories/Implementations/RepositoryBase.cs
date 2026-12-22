@@ -1,4 +1,4 @@
-namespace Todos.Features.Auth.Data.Repositories.Implementations;
+namespace Cooklog.Features.Auth.Data.Repositories.Implementations;
 
 using Entities;
 using System.Data;

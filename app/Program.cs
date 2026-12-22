@@ -1,8 +1,8 @@
 using System.Data.SQLite;
-using Todos.Features.Todos.Data;
-using Todos.Services;
-using IAuthUnitOfWork = Todos.Features.Auth.Data.IUnitOfWork;
-using AuthUnitOfWork = Todos.Features.Auth.Data.UnitOfWork;
+using Cooklog.Features.Recipes.Data;
+using Cooklog.Services;
+using IAuthUnitOfWork = Cooklog.Features.Auth.Data.IUnitOfWork;
+using AuthUnitOfWork = Cooklog.Features.Auth.Data.UnitOfWork;
 
 var builder = WebApplication.CreateSlimBuilder(args);
 
@@ -52,11 +52,11 @@ app.UseStaticFiles(new StaticFileOptions
 var userRoutes = app.MapGroup("{userId:int}")
   .RequireAuthorization()
   .AddEndpointFilter<MatchesSignedInUserFilter>();
-userRoutes.MapGet(string.Empty, Todos.Slices.Home.Index.Create);
+userRoutes.MapGet(string.Empty, (Delegate)Cooklog.Slices.Home.Index.Create);
 
-Todos.Features.StaticPages.Routes.MapRoutes(app);
-Todos.Features.Auth.Routes.MapRoutes(app);
-Todos.Features.Account.Routes.MapRoutes(userRoutes);
-Todos.Features.Todos.Routes.MapRoutes(userRoutes);
+Cooklog.Features.StaticPages.Routes.MapRoutes(app);
+Cooklog.Features.Auth.Routes.MapRoutes(app);
+Cooklog.Features.Account.Routes.MapRoutes(userRoutes);
+Cooklog.Features.Recipes.Routes.MapRoutes(userRoutes);
 
 app.Run();

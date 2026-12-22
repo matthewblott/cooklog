@@ -1,4 +1,4 @@
-namespace Todos.Services;
+namespace Cooklog.Services;
 
 using System.Security.Claims;
 using Microsoft.Extensions.DependencyInjection;

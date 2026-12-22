@@ -1,7 +1,0 @@
-@inherits RazorSlice<PagedResult<Todo>>
-
-@using Todos.Slices.Todos;
-
-<turbo-frame id="pagination_@(Model.PageNumber)">
-  @await RenderPartialAsync(_TodoPage.Create(Model))
-</turbo-frame>

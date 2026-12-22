@@ -1,4 +1,4 @@
-namespace Todos.Services;
+namespace Cooklog.Services;
 
 using System.Threading.Tasks;
 using MailKit.Net.Smtp;

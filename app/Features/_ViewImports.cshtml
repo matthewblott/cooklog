@@ -1,0 +1,17 @@
+@inherits RazorSlice
+
+@using System.Globalization;
+@using Cooklog.Features.Recipes.Data
+@using Cooklog.Features.Recipes.Data.Entities
+@using Cooklog.Features.Recipes.Models
+@using Cooklog.Services
+@using Cooklog.Slices
+@using Microsoft.AspNetCore.Antiforgery;
+@using Microsoft.AspNetCore.Http.HttpResults;
+@using Microsoft.AspNetCore.Razor;
+@using RazorSlices;
+
+@inject ICurrentUser CurrentUser
+
+@tagHelperPrefix __disable_tagHelpers__:
+@removeTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers

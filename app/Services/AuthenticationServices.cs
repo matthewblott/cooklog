@@ -1,10 +1,10 @@
-namespace Todos.Services;
+namespace Cooklog.Services;
 
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authentication;
-using Todos.Features.Auth.Data;
+using Cooklog.Features.Auth.Data;
 
 public static partial class ServiceCollectionExtensions
 {

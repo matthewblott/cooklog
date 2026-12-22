@@ -1,4 +1,4 @@
-namespace Todos.Services;
+namespace Cooklog.Services;
 
 public sealed class NativeApp(IHttpContextAccessor accessor)
 {

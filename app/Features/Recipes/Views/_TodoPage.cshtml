@@ -1,0 +1,17 @@
+@inherits RazorSlice<PagedResult<Todo>>
+
+@using Cooklog.Features.Recipes.Views;
+
+@foreach (var todo in Model.Items)
+{
+  @await RenderPartialAsync(_Todo.Create(todo))
+}
+@if (Model.Next() is { } next)
+{
+  <turbo-frame id="pagination_@(next)"
+               src="/@CurrentUser.UserId/todos?page=@next"
+               loading="lazy"
+               target="_top">
+    Loading more...
+  </turbo-frame>
+}

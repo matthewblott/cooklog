@@ -1,4 +1,4 @@
-namespace Todos.Services;
+namespace Cooklog.Services;
 
 public static class RequestExtensions
 {

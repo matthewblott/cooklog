@@ -1,4 +1,4 @@
-namespace Todos.Slices;
+namespace Cooklog.Slices;
 
 public readonly record struct Pager(int Page, int PageSize, int TotalCount)
 {

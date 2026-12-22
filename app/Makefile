@@ -9,5 +9,3 @@ help:
 
 -include .env
 export
-
-

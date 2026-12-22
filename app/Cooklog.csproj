@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishAot Condition="'$(Configuration)' != 'Debug'">true</PublishAot>
+    <RootNamespace>Cooklog</RootNamespace>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+
+    <!-- See "Route-handler TempData" at:
+    https://github.com/DamianEdwards/RazorSlices -->
+    <!-- <NoWarn>$(NoWarn);RSLICE0200</NoWarn> -->
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PublishTrimmed>true</PublishTrimmed>
+    <PublishSingleFile>true</PublishSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.*" />
+    <PackageReference Include="Dapper.Extensions.SQLite" Version="5.6.*" />
+    <PackageReference Include="Humanizer" Version="3.0.*" />
+    <PackageReference Include="MailKit" Version="5.0.*" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.*" />
+    <PackageReference Include="Otp.NET" Version="1.4.*" />
+    <PackageReference Include="RazorSlices" Version="0.12.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Cooklog.Generators" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <RazorSlice Include="Features\**\*.cshtml" Exclude="Features\**\_ViewImports.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\generators\generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

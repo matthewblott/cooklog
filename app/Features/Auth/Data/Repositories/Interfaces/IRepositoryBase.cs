@@ -1,4 +1,4 @@
-namespace Todos.Features.Auth.Data.Repositories.Interfaces;
+namespace Cooklog.Features.Auth.Data.Repositories.Interfaces;
 
 public interface IRepositoryBase<T> where T : class
 {
