@@ -9,8 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 using OtpNet;
 using RazorSlices;
-using Features.Auth.Data;
 using Services;
+using Cooklog.Data;
 
 public static partial class Routes
 {
@@ -45,7 +45,7 @@ public static partial class Routes
   private static IResult Send(
     HttpContext context,
     IAntiforgery antiforgery,
-    [FromServices] IUnitOfWork work,
+    [FromServices] IAuthDatabase work,
     [FromServices] IEmailService emailService)
   {
     if (!antiforgery.IsRequestValidAsync(context).GetAwaiter().GetResult())
@@ -91,7 +91,7 @@ public static partial class Routes
     return Views.Verify.Create(tokens);
   }
 
-  private static IResult Create(HttpContext context, IAntiforgery antiforgery, [FromServices] IUnitOfWork work)
+  private static IResult Create(HttpContext context, IAntiforgery antiforgery, [FromServices] IAuthDatabase work)
   {
     if (!antiforgery.IsRequestValidAsync(context).GetAwaiter().GetResult())
     {
@@ -163,7 +163,7 @@ public static partial class Routes
     return Views.SignOut.Create(tokens);
   }
 
-  private static IResult DeleteSession(HttpContext context, IAntiforgery antiforgery, [FromServices] IUnitOfWork work)
+  private static IResult DeleteSession(HttpContext context, IAntiforgery antiforgery, [FromServices] IAuthDatabase work)
   {
     if (!antiforgery.IsRequestValidAsync(context).GetAwaiter().GetResult())
     {
@@ -199,7 +199,7 @@ public static partial class Routes
     return Views.Delete.Create(tokens);
   }
 
-  private static IResult DeleteAccount(HttpContext context, IAntiforgery antiforgery, [FromServices] IUnitOfWork work)
+  private static IResult DeleteAccount(HttpContext context, IAntiforgery antiforgery, [FromServices] IAuthDatabase work)
   {
     if (!antiforgery.IsRequestValidAsync(context).GetAwaiter().GetResult())
     {

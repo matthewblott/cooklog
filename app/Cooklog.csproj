@@ -7,10 +7,21 @@
     <PublishAot Condition="'$(Configuration)' != 'Debug'">true</PublishAot>
     <RootNamespace>Cooklog</RootNamespace>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)Generated</CompilerGeneratedFilesOutputPath>
 
     <!-- See "Route-handler TempData" at:
     https://github.com/DamianEdwards/RazorSlices -->
     <!-- <NoWarn>$(NoWarn);RSLICE0200</NoWarn> -->
+
+    <DefaultItemExcludes>
+      $(DefaultItemExcludes);
+      <!-- Features/Account/**; -->
+      <!-- Features/Categories/**; -->
+      <!-- Features/Ingredients/**; -->
+      <!-- Features/Recipes/**; -->
+      <!-- Features/RecipeCategories/**; -->
+      <!-- Features/RecipeItems/**; -->
+    </DefaultItemExcludes>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -33,7 +44,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <RazorSlice Include="Features\**\*.cshtml" Exclude="Features\**\_ViewImports.cshtml" />
+    <RazorSlice Include="Features\**\*.cshtml" Exclude="Features\**\_ViewImports.cshtml;$(DefaultItemExcludes)" />
   </ItemGroup>
 
   <ItemGroup>

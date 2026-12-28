@@ -4,7 +4,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authentication;
-using Cooklog.Features.Auth.Data;
+using Cooklog.Data;
 
 public static partial class ServiceCollectionExtensions
 {
@@ -21,7 +21,7 @@ public static partial class ServiceCollectionExtensions
         options.Events.OnValidatePrincipal = async context =>
         {
           var deviceToken = context.Principal?.FindFirstValue("DeviceToken");
-          var work = context.HttpContext.RequestServices.GetRequiredService<IUnitOfWork>();
+          var work = context.HttpContext.RequestServices.GetRequiredService<IAuthDatabase>();
           var sessions = work.SessionRepository.FindByToken(deviceToken ?? string.Empty);
           var sessionExists = sessions.Any();
 

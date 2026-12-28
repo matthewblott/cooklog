@@ -1,0 +1,33 @@
+@inherits RazorSlice<IEnumerable<Category>>
+
+@implements IUsesLayout<_AppLayout, string>
+
+<ul>
+  @foreach (var todo in Model)
+  {
+    <li>
+      <a href="/@CurrentUser.UserId/todos/@todo.CategoryId">
+        @todo.CategoryName
+      </a>
+    </li>
+  }
+</ul>
+
+@functions {
+  public string LayoutModel => "Todos";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/@CurrentUser.UserId" role="button">Home</a>
+        <a href="/@CurrentUser.UserId/todos/new" role="button" data-controller="bridge--button">New</a>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
+}
+
+

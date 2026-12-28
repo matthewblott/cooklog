@@ -1,5 +1,6 @@
 namespace Cooklog.Features.Auth;
 
+using Cooklog.Data;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Antiforgery;
@@ -11,7 +12,6 @@ using Microsoft.AspNetCore.WebUtilities;
 using OtpNet;
 using RazorSlices;
 using Features.Auth.Data;
-using Features.Auth.Data.Entities;
 using Services;
 
 public static partial class Routes
@@ -55,7 +55,7 @@ public static partial class Routes
     HttpContext context,
     IFormCollection form,
     IAntiforgery antiforgery,
-    [FromServices] IUnitOfWork work,
+    [FromServices] IAuthDatabase work,
     [FromServices] IEmailService emailService)
   {
     if (!antiforgery.IsRequestValidAsync(context).GetAwaiter().GetResult())
@@ -97,7 +97,7 @@ public static partial class Routes
     return Views.Verify.Create(tokens);
   }
 
-  private static IResult Create(HttpContext context, IAntiforgery antiforgery, [FromServices] IUnitOfWork work)
+  private static IResult Create(HttpContext context, IAntiforgery antiforgery, [FromServices] IAuthDatabase work)
   {
     var task = context.Request.ReadFormAsync();
     var form = task.Result;
@@ -161,7 +161,7 @@ public static partial class Routes
     return Results.Redirect($"/{user.UserId}");
   }
 
-  private static IResult Guest(HttpContext context, IAntiforgery antiforgery, [FromServices] IUnitOfWork work)
+  private static IResult Guest(HttpContext context, IAntiforgery antiforgery, [FromServices] IAuthDatabase work)
   {
     var userId = Convert.ToInt32(work.UserRepository.Add(new User()));
     var deviceToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
