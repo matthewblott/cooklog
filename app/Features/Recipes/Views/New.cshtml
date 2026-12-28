@@ -1,0 +1,39 @@
+@inherits RazorSlice<NewModel>
+@implements IUsesLayout<_AppLayout, string>
+
+<form action="/@CurrentUser.UserId/recipes" method="post" id="save-recipe-form">
+  <input type="hidden" name="@Model.Tokens.FormFieldName" value="@Model.Tokens.RequestToken">
+  <label>Name
+    <input name="RecipeName" value="@Model.Recipe.RecipeName" required>
+  </label>
+  <label>Servings
+    <input type="number" name="Servings" value="@Model.Recipe.Servings">
+  </label>
+  <label>Method
+    <textarea name="Method">
+      @Model.Recipe.Method
+    </textarea>
+  </label>
+  <label>Notes
+    <textarea name="Notes">
+      @Model.Recipe.Notes
+    </textarea>
+  </label>
+</form>
+
+@functions {
+  public string LayoutModel => "New Recipe";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/@CurrentUser.UserId/recipes" role="button">Recipes</a>
+        <button form="save-recipe-form" data-controller="bridge--button">Save</button>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
+}

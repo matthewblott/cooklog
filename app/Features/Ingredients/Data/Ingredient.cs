@@ -1,6 +1,8 @@
 namespace Cooklog.Features.Ingredients.Data;
 
-[RecipeCategoryEntity]
+using Cooklog.Generators;
+
+[IngredientEntity]
 public partial class Ingredient
 {
   public int IngredientId { get; set; }

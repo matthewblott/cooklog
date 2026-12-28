@@ -1,0 +1,5 @@
+@inherits RazorSlice<Recipe>
+<article class="pill">
+  <h2><a href="/@CurrentUser.UserId/recipes/@Model.RecipeId">@Model.RecipeName</a></h2>
+  <p>@Model.Method</p>
+</article>

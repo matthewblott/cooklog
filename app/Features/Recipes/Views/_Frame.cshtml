@@ -1,0 +1,7 @@
+@inherits RazorSlice<PagedResult<Recipe>>
+
+@using Cooklog.Features.Recipes.Views;
+
+<turbo-frame id="pagination_@(Model.PageNumber)">
+  @await RenderPartialAsync(_RecipePage.Create(Model))
+</turbo-frame>

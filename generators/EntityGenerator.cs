@@ -10,6 +10,9 @@ using Microsoft.CodeAnalysis;
 public sealed class TodoEntityGenerator() : AuthEntityGeneratorBase("Todo");
 
 [Generator]
+public sealed class IngredientEntityGenerator() : AuthEntityGeneratorBase("Ingredient");
+
+[Generator]
 public sealed class CategoryEntityGenerator() : AuthEntityGeneratorBase("Category");
 
 [Generator]

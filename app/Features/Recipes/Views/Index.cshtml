@@ -1,0 +1,26 @@
+@inherits RazorSlice<PagedResult<Recipe>>
+
+@implements IUsesLayout<_AppLayout, string>
+
+@using Cooklog.Features.Recipes.Views;
+
+<section id="recipes_element">
+  @await RenderPartialAsync(_RecipePage.Create(Model))
+</section>
+
+@functions {
+  public string LayoutModel => "Recipes";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/@CurrentUser.UserId" role="button">Home</a>
+        <a href="/@CurrentUser.UserId/recipes/new" role="button" data-controller="bridge--button">New</a>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
+}

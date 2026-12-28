@@ -1,0 +1,52 @@
+@using Cooklog.Services
+@using Cooklog.Slices
+
+@inherits RazorSlice<EditModel>
+@implements IUsesLayout<_AppLayout, string>
+
+<form action="/@CurrentUser.UserId/recipes/@Model.Recipe.RecipeId" method="post" id="save-recipe-form">
+  <input type="hidden" name="@Model.Tokens.FormFieldName" value="@Model.Tokens.RequestToken">
+  <input type="hidden" name="_method" value="PUT">
+  <input type="hidden" name="RecipeId" value="@Model.Recipe.RecipeId">
+  <input type="hidden" name="CreatedAt" value="@Model.Recipe.CreatedAt">
+  <label>Name
+    <input name="RecipeName" value="@Model.Recipe.RecipeName">
+  </label>
+  <label>Servings
+    <input type="number" name="Servings" value="@Model.Recipe.Servings">
+  </label>
+  <label>Method
+    <textarea name="Method">
+      @Model.Recipe.Method
+    </textarea>
+  </label>
+  <label>Notes
+    <textarea name="Notes">
+      @Model.Recipe.Notes
+    </textarea>
+  </label>
+</form>
+
+<form action="/@CurrentUser.UserId/recipes/@Model.Recipe.RecipeId" method="post" id="delete-recipe-form">
+  <input type="hidden" name="@Model.Tokens.FormFieldName" value="@Model.Tokens.RequestToken">
+  <input type="hidden" name="_method" value="DELETE">
+  <!-- <button>Delete</button> -->
+</form>
+
+@functions {
+  public string LayoutModel => "Edit Recipe";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/@CurrentUser.UserId/recipes" role="button">Recipes</a>
+        <button form="delete-recipe-form" data-controller="bridge--button">Delete</button>
+        <button form="save-recipe-form" data-controller="bridge--button">Save</button>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
+}
