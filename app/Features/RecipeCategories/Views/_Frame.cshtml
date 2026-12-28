@@ -1,0 +1,7 @@
+@inherits RazorSlice<IEnumerable<RecipeCategory>>
+
+@using Cooklog.Features.RecipeCategories.Views;
+
+<turbo-frame id="recipe_categories_frame">
+  @await RenderPartialAsync(_RecipeCategoryPage.Create(Model))
+</turbo-frame>

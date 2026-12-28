@@ -1,20 +1,15 @@
-@inherits RazorSlice<IEnumerable<Category>>
+@inherits RazorSlice<PagedResult<Category>>
 
 @implements IUsesLayout<_AppLayout, string>
 
-<ul>
-  @foreach (var todo in Model)
-  {
-    <li>
-      <a href="/@CurrentUser.UserId/todos/@todo.CategoryId">
-        @todo.CategoryName
-      </a>
-    </li>
-  }
-</ul>
+@using Cooklog.Features.Categories.Views;
+
+<section id="categories_element">
+  @await RenderPartialAsync(_CategoryPage.Create(Model))
+</section>
 
 @functions {
-  public string LayoutModel => "Todos";
+  public string LayoutModel => "Categories";
 
   protected override Task ExecuteSectionAsync(string name)
   {
@@ -22,7 +17,7 @@
     {
       <div role="group">
         <a href="/@CurrentUser.UserId" role="button">Home</a>
-        <a href="/@CurrentUser.UserId/todos/new" role="button" data-controller="bridge--button">New</a>
+        <a href="/@CurrentUser.UserId/categories/new" role="button" data-controller="bridge--button">New</a>
       </div>
     }
 

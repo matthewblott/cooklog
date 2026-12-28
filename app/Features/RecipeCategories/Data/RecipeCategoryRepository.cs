@@ -5,6 +5,8 @@ using Cooklog.Data;
 
 public interface IRecipeCategoryRepository
 {
+  IEnumerable<RecipeCategory> All();
+  RecipeCategory? Find(int recipeId, int categoryId);
   void Add(int recipeId, int categoryId);
   void Add(RecipeCategory recipeCategory);
   void Remove(int recipeId, int categoryId);
@@ -38,6 +40,21 @@ public class RecipeCategoryRepository(IDbTransaction transaction) : IRecipeCateg
       list.Add(read(r));
     return list;
   }
+
+  public IEnumerable<RecipeCategory> All() =>
+    Query(
+      "select RecipeId, CategoryId from RecipeCategories",
+      r => new RecipeCategory { RecipeId = r.GetInt32(0), CategoryId = r.GetInt32(1) });
+
+  public RecipeCategory? Find(int recipeId, int categoryId) =>
+    Query(
+      "select RecipeId, CategoryId from RecipeCategories where RecipeId = @recipeId and CategoryId = @categoryId limit 1",
+      r => new RecipeCategory { RecipeId = r.GetInt32(0), CategoryId = r.GetInt32(1) },
+      cmd =>
+      {
+        cmd.AddParam("@recipeId", recipeId);
+        cmd.AddParam("@categoryId", categoryId);
+      }).FirstOrDefault();
 
   public void Add(int recipeId, int categoryId)
   {

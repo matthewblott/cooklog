@@ -1,0 +1,26 @@
+@inherits RazorSlice<NewModel>
+@implements IUsesLayout<_AppLayout, string>
+
+<form action="/@CurrentUser.UserId/categories" method="post" id="save-category-form">
+  <input type="hidden" name="@Model.Tokens.FormFieldName" value="@Model.Tokens.RequestToken">
+  <label>Name
+    <input name="CategoryName" value="@Model.Category.CategoryName" required>
+  </label>
+</form>
+
+@functions {
+  public string LayoutModel => "New Category";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/@CurrentUser.UserId/categories" role="button">Categories</a>
+        <button form="save-category-form" data-controller="bridge--button">Save</button>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
+}

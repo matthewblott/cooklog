@@ -1,0 +1,5 @@
+@inherits RazorSlice<RecipeItem>
+<article class="pill">
+  <h2><a href="/@CurrentUser.UserId/recipe-items/@Model.RecipeItemId">Item #@Model.RecipeItemId</a></h2>
+  <p>Recipe: @Model.RecipeId, Ingredient: @Model.IngredientId@(Model.Quantity.HasValue ? $", Qty: {Model.Quantity}" : "")@(string.IsNullOrEmpty(Model.Unit) ? "" : $" {Model.Unit}")</p>
+</article>

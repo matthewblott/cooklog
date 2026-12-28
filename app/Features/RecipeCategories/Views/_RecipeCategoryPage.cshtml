@@ -1,0 +1,8 @@
+@inherits RazorSlice<IEnumerable<RecipeCategory>>
+
+@using Cooklog.Features.RecipeCategories.Views;
+
+@foreach (var item in Model)
+{
+  @await RenderPartialAsync(_RecipeCategory.Create(item))
+}

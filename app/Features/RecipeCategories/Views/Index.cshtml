@@ -1,0 +1,26 @@
+@inherits RazorSlice<IEnumerable<RecipeCategory>>
+
+@implements IUsesLayout<_AppLayout, string>
+
+@using Cooklog.Features.RecipeCategories.Views;
+
+<section id="recipe_categories_element">
+  @await RenderPartialAsync(_RecipeCategoryPage.Create(Model))
+</section>
+
+@functions {
+  public string LayoutModel => "Recipe Categories";
+
+  protected override Task ExecuteSectionAsync(string name)
+  {
+    if (name == "HeaderControls")
+    {
+      <div role="group">
+        <a href="/@CurrentUser.UserId" role="button">Home</a>
+        <a href="/@CurrentUser.UserId/recipe-categories/new" role="button" data-controller="bridge--button">New</a>
+      </div>
+    }
+
+    return Task.CompletedTask;
+  }
+}

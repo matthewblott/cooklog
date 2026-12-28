@@ -1,0 +1,17 @@
+@inherits RazorSlice<PagedResult<Category>>
+
+@using Cooklog.Features.Categories.Views;
+
+@foreach (var category in Model.Items)
+{
+  @await RenderPartialAsync(_Category.Create(category))
+}
+@if (Model.Next() is { } next)
+{
+  <turbo-frame id="pagination_@(next)"
+               src="/@CurrentUser.UserId/categories?page=@next"
+               loading="lazy"
+               target="_top">
+    Loading more...
+  </turbo-frame>
+}
