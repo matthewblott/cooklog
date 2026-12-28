@@ -2,24 +2,23 @@ namespace Cooklog.Generators;
 
 using Microsoft.CodeAnalysis;
 
-// [Generator]
-// public sealed class EntityGenerator() : EntityGeneratorBase(new(
-//   EntityPrefix: string.Empty, DataNamespace: "Cooklog.Features.Auth.Data"));
+[Generator]
+public sealed class AuthEntityGenerator() : EntityGeneratorBase("Auth");
 
 [Generator]
-public sealed class TodoEntityGenerator() : AuthEntityGeneratorBase("Todo");
+public sealed class TodoEntityGenerator() : EntityGeneratorBase("Todo");
 
 [Generator]
-public sealed class IngredientEntityGenerator() : AuthEntityGeneratorBase("Ingredient");
+public sealed class IngredientEntityGenerator() : EntityGeneratorBase("Ingredient");
 
 [Generator]
-public sealed class CategoryEntityGenerator() : AuthEntityGeneratorBase("Category");
+public sealed class CategoryEntityGenerator() : EntityGeneratorBase("Category");
 
 [Generator]
-public sealed class RecipeEntityGenerator() : AuthEntityGeneratorBase("Recipe");
+public sealed class RecipeEntityGenerator() : EntityGeneratorBase("Recipe");
 
 [Generator]
-public sealed class RecipeCategoryEntityGenerator() : AuthEntityGeneratorBase("RecipeCategory");
+public sealed class RecipeCategoryEntityGenerator() : EntityGeneratorBase("RecipeCategory");
 
 [Generator]
-public sealed class RecipeItemEntityGenerator() : AuthEntityGeneratorBase("RecipeItem");
+public sealed class RecipeItemEntityGenerator() : EntityGeneratorBase("RecipeItem");

@@ -6,21 +6,24 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-public class EntityGeneratorBase(GeneratorOptions options) : IIncrementalGenerator
+public class EntityGeneratorBase(string entityPrefix) : IIncrementalGenerator
 {
+  private const string GeneratorsNamespace = "Cooklog.Generators";
+  private const string DataNamespace = "Cooklog.Data";
+
   private string AttributeSource => $$"""
-    namespace {{options.GeneratorsNamespace}};
+    namespace {{GeneratorsNamespace}};
     [System.AttributeUsage(System.AttributeTargets.Class)]
-    internal sealed class {{options.EntityPrefix}}EntityAttribute : System.Attribute { }
+    internal sealed class {{entityPrefix}}EntityAttribute : System.Attribute { }
     """;
 
   public void Initialize(IncrementalGeneratorInitializationContext ctx)
   {
     ctx.RegisterPostInitializationOutput(c =>
-      c.AddSource($"{options.GeneratorsNamespace}.{options.EntityPrefix}EntityAttribute.g.cs", AttributeSource));
+      c.AddSource($"{GeneratorsNamespace}.{entityPrefix}EntityAttribute.g.cs", AttributeSource));
 
     var entities = ctx.SyntaxProvider.ForAttributeWithMetadataName(
-      $"{options.GeneratorsNamespace}.{options.EntityPrefix}EntityAttribute",
+      $"{GeneratorsNamespace}.{entityPrefix}EntityAttribute",
       predicate: (node, _) => node is ClassDeclarationSyntax,
       transform: (gc, _) => (INamedTypeSymbol)gc.TargetSymbol);
 
@@ -61,8 +64,7 @@ public class EntityGeneratorBase(GeneratorOptions options) : IIncrementalGenerat
 
     return $$"""
       using Humanizer;
-      using {{options.EntitiesNamespace}};
-      using {{options.ImplementationsNamespace}};
+      using {{DataNamespace}};
 
       namespace {{type.ContainingNamespace.ToDisplayString()}};
 
