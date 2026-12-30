@@ -50,12 +50,21 @@ app.UseStaticFiles(new StaticFileOptions
 var userRoutes = app.MapGroup("{userId:int}")
   .RequireAuthorization()
   .AddEndpointFilter<MatchesSignedInUserFilter>();
+
 userRoutes.MapGet(string.Empty, Cooklog.Slices.Home.Index.Create);
 
 Cooklog.Features.StaticPages.Routes.MapRoutes(app);
 Cooklog.Features.Auth.Routes.MapRoutes(app);
 Cooklog.Features.Account.Routes.MapRoutes(userRoutes);
-// Cooklog.Features.Recipes.Routes.MapRoutes(userRoutes);
+Cooklog.Features.Categories.Routes.MapRoutes(userRoutes);
+Cooklog.Features.Ingredients.Routes.MapRoutes(userRoutes);
+Cooklog.Features.Recipes.Routes.MapRoutes(userRoutes);
+
+var recipeRoutes = userRoutes.MapGroup("recipes/{recipeId:int}");
+
+Cooklog.Features.RecipeItems.Routes.MapRoutes(recipeRoutes);
+
+Cooklog.Features.RecipeCategories.Routes.MapRoutes(userRoutes);
 Cooklog.Features.Todos.Routes.MapRoutes(userRoutes);
 
 app.Run();

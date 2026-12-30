@@ -5,15 +5,15 @@ using Cooklog.Data;
 
 public interface IIngredientRepository : IRepositoryBase<Ingredient>
 {
-  Ingredient? FindByName(string name);
+  IEnumerable<Ingredient> FindByName(string name);
 }
 
 public class IngredientRepository(IDbTransaction transaction) :
   RepositoryBase<Ingredient>(transaction), IIngredientRepository
 {
-  public Ingredient? FindByName(string name) =>
+  public IEnumerable<Ingredient> FindByName(string name) =>
     Query(
-      $"select {string.Join(",", Ingredient.Columns)} from {Ingredient.TableName} where Name = @name",
+      $"select {string.Join(",", Ingredient.Columns)} from {Ingredient.TableName} where Name Like @name",
       Ingredient.Read,
-      cmd => cmd.AddParam("@name", name)).FirstOrDefault();
+      cmd => cmd.AddParam("@name", $"%{name}%"));
 }

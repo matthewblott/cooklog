@@ -149,7 +149,7 @@ public static partial class Routes
     // Check the user's database exists, if it's a new user then it will need to be created.
     var solutionFolder = Directory.GetParent(Directory.GetCurrentDirectory())!.FullName;
     var storageFolder = Path.Combine(solutionFolder, "storage");
-    var sourceFile = Path.Combine(storageFolder, "todos.sqlite3");
+    var sourceFile = Path.Combine(storageFolder, "cooklog.sqlite3");
     var targetFile = Path.Combine(storageFolder, "tenants", $"{user.UserId}.sqlite3");
     
     if(!File.Exists(targetFile))
@@ -185,7 +185,7 @@ public static partial class Routes
 
     var solutionFolder = Directory.GetParent(Directory.GetCurrentDirectory())!.FullName;
     var storageFolder = Path.Combine(solutionFolder, "storage");
-    var sourceFile = Path.Combine(storageFolder, "todos.sqlite3");
+    var sourceFile = Path.Combine(storageFolder, "cooklog.sqlite3");
     var targetFile = Path.Combine(storageFolder, "tenants", $"{userId}.sqlite3");
 
     File.Copy(sourceFile, targetFile);

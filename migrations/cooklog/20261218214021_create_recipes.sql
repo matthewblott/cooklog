@@ -33,6 +33,27 @@ create table Ingredients (
   CreatedAt text not null default current_timestamp,
   UpdatedAt text not null default current_timestamp
 ) strict;
+insert into Ingredients (Name) values
+  ('Flour'),
+  ('Sugar'),
+  ('Salt'),
+  ('Black Pepper'),
+  ('Olive Oil'),
+  ('Butter'),
+  ('Milk'),
+  ('Eggs'),
+  ('Rice'),
+  ('Pasta'),
+  ('Potatoes'),
+  ('Onions'),
+  ('Garlic'),
+  ('Tomatoes'),
+  ('Carrots'),
+  ('Chicken'),
+  ('Beef'),
+  ('Vegetable Stock'),
+  ('Lemon'),
+  ('Cheese');
 
 create table Recipes (
   RecipeId integer primary key,
@@ -74,6 +95,9 @@ create table RecipeCategories (
 -- ==========================================================================
 -- +goose Down
 -- ==========================================================================
+
+-- To be remmoved!
+drop table if exists Todos;
 
 drop table if exists RecipeCategories;
 drop table if exists Categories;

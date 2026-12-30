@@ -1,0 +1,6 @@
+@inherits RazorSlice<IEnumerable<string>>
+
+@foreach (var name in Model)
+{
+  <li role="option">@name</li> 
+}

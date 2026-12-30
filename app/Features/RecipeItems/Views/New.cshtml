@@ -1,16 +1,42 @@
 @inherits RazorSlice<NewModel>
 @implements IUsesLayout<_AppLayout, string>
+@{
+  var itemsPath = HttpContext!.ItemsPath();
+  var ingredientSearchPath = $"/{CurrentUser.UserId}/ingredients/search";
+}
 
-<form action="/@CurrentUser.UserId/recipe-items" method="post" id="save-recipe-item-form">
+<form action="@itemsPath" method="post" id="save-recipe-item-form">
   <input type="hidden" name="@Model.Tokens.FormFieldName" value="@Model.Tokens.RequestToken">
-  <label>Recipe Id
-    <input type="number" name="RecipeId" value="@Model.RecipeItem.RecipeId" required>
-  </label>
-  <label>Ingredient Id
-    <input type="number" name="IngredientId" value="@Model.RecipeItem.IngredientId" required>
-  </label>
+  <input type="hidden" name="RecipeId" value="@Model.RecipeItem.RecipeId">
+  <!-- <label>Ingredient Id -->
+  <!--   <input type="number" name="IngredientId" required> -->
+  <!-- </label> -->
+
+  <!-- <search data-controller="search" data-search-url-value="@ingredientSearchPath"> -->
+  <!--   <label>Ingredient -->
+  <!--     <input name="IngredientName" list="ingredients" autocomplete="off" required -->
+  <!--        data-search-target="input" -->
+  <!--        data-action="input->search#search"> -->
+  <!--   </label> -->
+  <!--   <datalist id="ingredients" data-search-target="list"></datalist> -->
+  <!-- </search> -->
+
+  <search
+    data-controller="autocomplete"
+    data-autocomplete-url-value="@ingredientSearchPath"
+    data-autocomplete-query-param-value="query"
+    data-autocomplete-min-length-value="2"
+    role="combobox">
+    <label>Ingredient
+      <input name="IngredientName"
+        autocomplete="off" required
+        data-autocomplete-target="input">
+    </label>
+    <ul role="listbox" data-autocomplete-target="results" hidden></ul>
+  </search>
+
   <label>Quantity
-    <input type="number" step="any" name="Quantity" value="@Model.RecipeItem.Quantity">
+    <input type="number" step="any" name="Quantity">
   </label>
   <label>Unit
     <input name="Unit" value="@Model.RecipeItem.Unit">
@@ -19,13 +45,14 @@
 
 @functions {
   public string LayoutModel => "New Recipe Item";
+  string ItemsPath => HttpContext!.ItemsPath();
 
   protected override Task ExecuteSectionAsync(string name)
   {
     if (name == "HeaderControls")
     {
       <div role="group">
-        <a href="/@CurrentUser.UserId/recipe-items" role="button">Recipe Items</a>
+        <a href="@ItemsPath" role="button">Recipe Items</a>
         <button form="save-recipe-item-form" data-controller="bridge--button">Save</button>
       </div>
     }

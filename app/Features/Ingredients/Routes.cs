@@ -12,14 +12,15 @@ public static partial class Routes
 {
   public static void MapRoutes(IEndpointRouteBuilder app)
   {
-    var routes = app.MapGroup(string.Empty);
+    var routes = app.MapGroup("ingredients");
     
-    routes.MapGet("/ingredients", Index);
-    routes.MapGet("/ingredients/new", New);
-    routes.MapPost("/ingredients", Create);
-    routes.MapGet("/ingredients/{ingredientId}", Edit);
-    routes.MapPut("/ingredients/{ingredientId}", Update);
-    routes.MapDelete("/ingredients/{ingredientId}", Delete);
+    routes.MapGet(string.Empty, Index);
+    routes.MapGet("/search", Search);
+    routes.MapGet("/new", New);
+    routes.MapPost(string.Empty, Create);
+    routes.MapGet("/{ingredientId:int}", Edit);
+    routes.MapPut("/{ingredientId:int}", Update);
+    routes.MapDelete("/{ingredientId:int}", Delete);
   }
 
   private static RazorSlice<PagedResult<Ingredient>> Index(
@@ -33,6 +34,17 @@ public static partial class Routes
     return turboFrame is null
       ? Views.Index.Create(model)
       : Views._Frame.Create(model);
+  }
+
+  private static RazorSlice<IEnumerable<string>> Search(string? query, [FromServices] ICooklogDatabase work)
+  {
+    var names = string.IsNullOrWhiteSpace(query)
+      ? []
+      : work.IngredientRepository.FindByName(query.Trim())
+          .Select(ingredient => ingredient.Name);
+
+    return Shared.Views._SearchResults.Create(names);
+
   }
 
   private static RazorSlice<NewModel> New(

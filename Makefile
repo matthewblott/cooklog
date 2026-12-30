@@ -11,11 +11,21 @@ help:
 export
 
 # ==============================================================================
+# dotnet commands
+# ==============================================================================
+
+dn-run: ## Run the dotnet project
+	dotnet run --project ./app/Cooklog.csproj 
+
+dn-watch: ## Run the dotnet project with the watch command
+	dotnet watch --project ./app/Cooklog.csproj 
+
+# ==============================================================================
 # Databases 
 # ==============================================================================
 
 # List without running: make -n db-reset
-db-reset: db-clear db-todos-up
+db-reset: db-clear db-auth-up db-cooklog-up
 
 db-clear: ## Delete the storage folder (part of reset)
 	rm -rf storage
@@ -27,32 +37,42 @@ db-clear: ## Delete the storage folder (part of reset)
 auth_migrations := ./migrations/auth
 auth_db := ./storage/auth.sqlite3
 
-db-auth-up: ## Create todos database (part of reset)
+db-auth-up: ## Create auth database
 	mkdir -p storage
 	GOOSE_MIGRATION_DIR=$(auth_migrations) \
 	GOOSE_DBSTRING=$(auth_db) \
 	goose up
 
-db-auth-down: ## Clear auth database
+db-auth-down: ## Roll back the last auth migration 
 	GOOSE_MIGRATION_DIR=$(auth_migrations) \
 	GOOSE_DBSTRING=$(auth_db) \
 	goose down
 
+db-auth-reset: ## Clear auth database
+	GOOSE_MIGRATION_DIR=$(auth_migrations) \
+	GOOSE_DBSTRING=$(auth_db) \
+	goose down
 
 # -----------------------------------------------------------------------------
-# Todos database
+# Cooklog database
 # -----------------------------------------------------------------------------
 
-todos_migrations := ./migrations/todos
-todos_db := ./storage/todos.sqlite3
+cooklog_migrations := ./migrations/cooklog
+cooklog_db := ./storage/cooklog.sqlite3
 
-db-todos-up: ## Create todos database (part of reset)
-	mkdir -p storage
-	GOOSE_MIGRATION_DIR=$(todos_migrations) \
-	GOOSE_DBSTRING=$(todos_db) \
+db-cooklog-up: ## Create cooklog database
+	mkdir -p storage/tenants
+	GOOSE_MIGRATION_DIR=$(cooklog_migrations) \
+	GOOSE_DBSTRING=$(cooklog_db) \
 	goose up
 
-db-todos-down: ## Clear todos database
-	GOOSE_MIGRATION_DIR=$(todos_migrations) \
-	GOOSE_DBSTRING=$(todos_db) \
+db-cooklog-down: ## Roll back the last cooklog migration 
+	mkdir -p storage
+	GOOSE_MIGRATION_DIR=$(cooklog_migrations) \
+	GOOSE_DBSTRING=$(cooklog_db) \
 	goose down
+
+db-cooklog-reset: ## Clear cooklog database
+	GOOSE_MIGRATION_DIR=$(cooklog_migrations) \
+	GOOSE_DBSTRING=$(cooklog_db) \
+	goose reset 

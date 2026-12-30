@@ -10,16 +10,28 @@ using Services;
 
 public static partial class Routes
 {
+  public static string ItemsPath(this HttpContext context)
+  {
+    var values = context.Request.RouteValues;
+    return $"/{values["userId"]}/recipes/{values["recipeId"]}/items";
+  }
+
+  public static string RecipePath(this HttpContext context)
+  {
+    var values = context.Request.RouteValues;
+    return $"/{values["userId"]}/recipes/{values["recipeId"]}";
+  }
+
   public static void MapRoutes(IEndpointRouteBuilder app)
   {
-    var routes = app.MapGroup(string.Empty);
-    
-    routes.MapGet("/recipe-items", Index);
-    routes.MapGet("/recipe-items/new", New);
-    routes.MapPost("/recipe-items", Create);
-    routes.MapGet("/recipe-items/{recipeItemId}", Edit);
-    routes.MapPut("/recipe-items/{recipeItemId}", Update);
-    routes.MapDelete("/recipe-items/{recipeItemId}", Delete);
+    var routes = app.MapGroup("items");
+
+    routes.MapGet(string.Empty, Index);
+    routes.MapGet("/new", New);
+    routes.MapPost(string.Empty, Create);
+    routes.MapGet("/{recipeItemId:int}", Edit);
+    routes.MapPut("/{recipeItemId:int}", Update);
+    routes.MapDelete("/{recipeItemId:int}", Delete);
   }
 
   private static RazorSlice<PagedResult<RecipeItem>> Index(
@@ -36,6 +48,7 @@ public static partial class Routes
   }
 
   private static RazorSlice<NewModel> New(
+    int recipeId,
     HttpContext context,
     IAntiforgery antiforgery,
     [FromServices] ICooklogDatabase work)
@@ -44,6 +57,9 @@ public static partial class Routes
     {
       Tokens = antiforgery.GetAndStoreTokens(context),
     };
+
+    model.RecipeItem.RecipeId = recipeId;
+
     return Views.New.Create(model);
   }
 
@@ -75,7 +91,7 @@ public static partial class Routes
     work.RecipeItemRepository.Add(recipeItem);
     work.Commit();
 
-    return Results.Redirect($"/{user.UserId}/recipe-items");
+    return Results.Redirect($"{context.ItemsPath()}");
   }
 
   private static RazorSlice<EditModel> Edit(
@@ -127,7 +143,7 @@ public static partial class Routes
     work.RecipeItemRepository.Update(recipeItem);
     work.Commit();
     
-    return Results.Redirect($"/{user.UserId}/recipe-items");
+    return Results.Redirect($"{context.ItemsPath()}/{recipeItemId}");
   }
 
   private static IResult Delete(
@@ -145,6 +161,6 @@ public static partial class Routes
     work.RecipeItemRepository.Remove(recipeItemId);
     work.Commit();
     
-    return Results.Redirect($"/{user.UserId}/recipe-items");
+    return Results.Redirect($"{context.ItemsPath()}");
   }
 }

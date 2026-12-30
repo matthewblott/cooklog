@@ -10,7 +10,8 @@
   "dependencies": {
     "@hotwired/stimulus": "^3",
     "@hotwired/turbo": "^8",
-    "@joemasilotti/bridge-components": "^0.13.*"
+    "@joemasilotti/bridge-components": "^0.13.*",
+    "stimulus-autocomplete": "^3.1.0"
   },
   "devDependencies": {
     "lightningcss-cli": "^1.33.*",

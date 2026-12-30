@@ -1,6 +1,9 @@
 @inherits RazorSlice<PagedResult<RecipeItem>>
 
 @using Cooklog.Features.RecipeItems.Views;
+@{
+  var itemsPath = HttpContext!.ItemsPath();
+}
 
 @foreach (var item in Model.Items)
 {
@@ -9,7 +12,7 @@
 @if (Model.Next() is { } next)
 {
   <turbo-frame id="pagination_@(next)"
-               src="/@CurrentUser.UserId/recipe-items?page=@next"
+               src="@itemsPath?page=@next"
                loading="lazy"
                target="_top">
     Loading more...
