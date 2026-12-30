@@ -17,8 +17,8 @@ public sealed class EmailService : IEmailService
   public int Port { get; init; } = 1025; // 587
   public string Username { get; init; } = string.Empty;
   public string Password { get; init; } = string.Empty;
-  public string FromAddress { get; init; } = "todos@example.com";
-  public string FromName { get; init; } = "Todos";
+  public string FromAddress { get; init; } = "cooklog@example.com";
+  public string FromName { get; init; } = "Cooklog";
 
   public async Task SendSignInCodeAsync(string emailAddress, string code, CancellationToken cancellationToken = default)
   {
@@ -26,7 +26,7 @@ public sealed class EmailService : IEmailService
 
     message.From.Add(new MailboxAddress(FromName, FromAddress));
     message.To.Add(MailboxAddress.Parse(emailAddress));
-    message.Subject = "Your Todos sign-in code";
+    message.Subject = "Your Cooklog sign-in code";
     message.Body = new TextPart("plain")
     {
       Text = $"Your sign-in code is {code}. It expires in five minutes."

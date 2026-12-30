@@ -154,7 +154,7 @@ public static partial class Routes
     var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
     context.SignInAsync(new ClaimsPrincipal(identity), new AuthenticationProperties { IsPersistent = true });
-    return Results.Redirect($"/{userId}/todos");
+    return Results.Redirect($"/{userId}");
   }
 
   private static RazorSlice<AntiforgeryTokenSet> SignOut(HttpContext context, IAntiforgery antiforgery)

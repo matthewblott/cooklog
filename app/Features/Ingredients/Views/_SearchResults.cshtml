@@ -1,0 +1,10 @@
+@using Cooklog.Features.Ingredients.Data
+@inherits RazorSlice<IEnumerable<Ingredient>>
+
+@foreach (var ingredient in Model)
+{
+  <li role="option"
+    data-autocomplete-value="@ingredient.IngredientId"
+    data-unit="@ingredient.DefaultUnit"
+  >@ingredient.Name</li> 
+}

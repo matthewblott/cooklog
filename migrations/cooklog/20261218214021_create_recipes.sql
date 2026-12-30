@@ -30,30 +30,31 @@ values
 create table Ingredients (
   IngredientId integer primary key,
   Name text not null unique collate nocase,
+  DefaultUnit text not null collate nocase, 
   CreatedAt text not null default current_timestamp,
   UpdatedAt text not null default current_timestamp
 ) strict;
-insert into Ingredients (Name) values
-  ('Flour'),
-  ('Sugar'),
-  ('Salt'),
-  ('Black Pepper'),
-  ('Olive Oil'),
-  ('Butter'),
-  ('Milk'),
-  ('Eggs'),
-  ('Rice'),
-  ('Pasta'),
-  ('Potatoes'),
-  ('Onions'),
-  ('Garlic'),
-  ('Tomatoes'),
-  ('Carrots'),
-  ('Chicken'),
-  ('Beef'),
-  ('Vegetable Stock'),
-  ('Lemon'),
-  ('Cheese');
+insert into Ingredients (Name, DefaultUnit) values
+  ('Flour', 'grams'),
+  ('Sugar', 'grams'),
+  ('Salt', 'grams'),
+  ('Black Pepper', 'grams'),
+  ('Olive Oil', 'millilitres'),
+  ('Butter', 'grams'),
+  ('Milk', 'millilitres'),
+  ('Eggs', 'pieces'),
+  ('Rice', 'grams'),
+  ('Pasta', 'grams'),
+  ('Potatoes', 'pieces'),
+  ('Onions', 'pieces'),
+  ('Garlic', 'cloves'),
+  ('Tomatoes', 'pieces'),
+  ('Carrots', 'pieces'),
+  ('Chicken', 'grams'),
+  ('Beef', 'grams'),
+  ('Vegetable Stock', 'millilitres'),
+  ('Lemon', 'pieces'),
+  ('Cheese', 'grams');
 
 create table Recipes (
   RecipeId integer primary key,
@@ -70,7 +71,7 @@ create table RecipeItems (
   RecipeId integer not null references Recipes(RecipeId) on delete cascade,
   IngredientId integer not null references Ingredients(IngredientId) on delete restrict,
   Quantity real,
-  Unit text,
+  Unit text not null collate nocase, 
   CreatedAt text not null default current_timestamp,
   UpdatedAt text not null default current_timestamp
 ) strict;

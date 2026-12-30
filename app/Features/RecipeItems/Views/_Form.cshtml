@@ -1,0 +1,41 @@
+@inherits RazorSlice<NewModel>
+@{
+  var isEdit = Model.RecipeItem.RecipeItemId > 0;
+  var itemsPath = HttpContext!.ItemsPath();
+  var ingredientSearchPath = $"/{CurrentUser.UserId}/ingredients/search";
+
+  if(isEdit) {
+    itemsPath = $"{itemsPath}/{Model.RecipeItem.RecipeItemId}";
+  }
+}
+
+<form action="@itemsPath" method="post" id="save-recipe-item-form" data-controller="after-select">
+  <input type="hidden" name="@Model.Tokens.FormFieldName" value="@Model.Tokens.RequestToken">
+  <input type="hidden" name="RecipeId" value="@Model.RecipeItem.RecipeId">
+  
+  @if(isEdit == true) {
+    <input type="hidden" name="_method" value="PUT">
+    <input type="hidden" name="RecipeItemId" value="@Model.RecipeItem.RecipeItemId">
+    <input type="hidden" name="CreatedAt" value="@Model.RecipeItem.CreatedAt">
+  }
+  <search
+    data-controller="autocomplete"
+    data-autocomplete-url-value="@ingredientSearchPath"
+    data-autocomplete-query-param-value="query"
+    data-autocomplete-min-length-value="2"
+    data-action="autocomplete.change->after-select#selected"
+    role="combobox"
+  >
+    <label>Ingredient
+      <input name="IngredientName" autocomplete="off" data-autocomplete-target="input" required value="@Model.IngredientName">
+    </label>
+    <ul role="listbox" data-autocomplete-target="results" hidden></ul>
+    <input type="hidden" name="IngredientId" data-autocomplete-target="hidden" value="@Model.RecipeItem.IngredientId">
+  </search>
+  <label>Quantity
+    <input type="number" step="any" name="Quantity" data-after-select-target="next" value="@Model.RecipeItem.Quantity" required>
+  </label>
+  <label>Unit
+    <input name="Unit" data-after-select-target="unit" value="@Model.RecipeItem.Unit" required>
+  </label>
+</form>

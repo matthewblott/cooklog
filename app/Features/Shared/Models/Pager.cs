@@ -1,4 +1,4 @@
-namespace Cooklog.Slices;
+namespace Cooklog.Features.Shared.Models;
 
 public readonly record struct Pager(int Page, int PageSize, int TotalCount)
 {

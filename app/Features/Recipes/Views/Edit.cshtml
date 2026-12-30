@@ -1,6 +1,3 @@
-@using Cooklog.Services
-@using Cooklog.Slices
-
 @inherits RazorSlice<EditModel>
 @implements IUsesLayout<_AppLayout, string>
 
@@ -16,21 +13,16 @@
     <input type="number" name="Servings" value="@Model.Recipe.Servings">
   </label>
   <label>Method
-    <textarea name="Method">
-      @Model.Recipe.Method
-    </textarea>
+    <textarea name="Method">@Model.Recipe.Method</textarea>
   </label>
   <label>Notes
-    <textarea name="Notes">
-      @Model.Recipe.Notes
-    </textarea>
+    <textarea name="Notes">@Model.Recipe.Notes</textarea>
   </label>
 </form>
 
 <form action="/@CurrentUser.UserId/recipes/@Model.Recipe.RecipeId" method="post" id="delete-recipe-form">
   <input type="hidden" name="@Model.Tokens.FormFieldName" value="@Model.Tokens.RequestToken">
   <input type="hidden" name="_method" value="DELETE">
-  <!-- <button>Delete</button> -->
 </form>
 
 @functions {
@@ -43,6 +35,7 @@
       <div role="group">
         <a href="/@CurrentUser.UserId/recipes" role="button">Recipes</a>
         <button form="delete-recipe-form" data-controller="bridge--button">Delete</button>
+        <a href="/@CurrentUser.UserId/recipes/@Model.Recipe.RecipeId/items" role="button">Items</a>
         <button form="save-recipe-form" data-controller="bridge--button">Save</button>
       </div>
     }

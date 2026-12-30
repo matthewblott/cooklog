@@ -1,7 +1,6 @@
 namespace Cooklog.Data;
 
 using System.Data;
-using Features.Todos.Data;
 using Features.Categories.Data;
 using Features.Ingredients.Data;
 using Features.Recipes.Data;
@@ -15,7 +14,6 @@ public interface ICooklogDatabase : IDisposable
   IRecipeItemRepository RecipeItemRepository { get; }
   ICategoryRepository CategoryRepository { get; }
   IRecipeCategoryRepository RecipeCategoryRepository { get; }
-  ITodoRepository TodoRepository { get; }
   
   void Commit();
 }
@@ -29,7 +27,6 @@ public class CooklogDatabase : ICooklogDatabase
   private readonly IRecipeItemRepository _recipeItemRepository;
   private readonly ICategoryRepository _categoryRepository;
   private readonly IRecipeCategoryRepository _recipeCategoryRepository;
-  private readonly ITodoRepository _todoRepository;
   
   private bool _disposed;
 
@@ -43,7 +40,6 @@ public class CooklogDatabase : ICooklogDatabase
     _recipeItemRepository = new RecipeItemRepository(_transaction);
     _categoryRepository = new CategoryRepository(_transaction);
     _recipeCategoryRepository = new RecipeCategoryRepository(_transaction);
-    _todoRepository = new TodoRepository(_transaction);
   }
 
   public IIngredientRepository IngredientRepository => _ingredientRepository;
@@ -51,7 +47,6 @@ public class CooklogDatabase : ICooklogDatabase
   public IRecipeItemRepository RecipeItemRepository => _recipeItemRepository;
   public ICategoryRepository CategoryRepository => _categoryRepository;
   public IRecipeCategoryRepository RecipeCategoryRepository => _recipeCategoryRepository;
-  public ITodoRepository TodoRepository => _todoRepository;
   
   public void Commit()
   {

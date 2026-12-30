@@ -21,7 +21,7 @@ dn-watch: ## Run the dotnet project with the watch command
 	dotnet watch --project ./app/Cooklog.csproj 
 
 # ==============================================================================
-# Databases 
+# Database 
 # ==============================================================================
 
 # List without running: make -n db-reset
@@ -76,3 +76,25 @@ db-cooklog-reset: ## Clear cooklog database
 	GOOSE_MIGRATION_DIR=$(cooklog_migrations) \
 	GOOSE_DBSTRING=$(cooklog_db) \
 	goose reset 
+
+# ==============================================================================
+# bun commands 
+# ==============================================================================
+
+bun-build: bun-build-css bun-build-js
+
+bun-build-js: ## Build js
+	cd app
+	bun run vite build
+
+bun-watch-js: ## Watch js
+	bun run vite build --watch
+
+bun-build-css: ## Build css
+	cd app
+	bun run lightningcss \
+	--bundle \
+	--minify \
+	--sourcemap \
+	--targets \
+	">= 0.25%" frontend/css/index.css -o wwwroot/css/application.css

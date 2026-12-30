@@ -13,7 +13,7 @@ public static partial class Routes
   public static void MapRoutes(IEndpointRouteBuilder app)
   {
     var routes = app.MapGroup("ingredients");
-    
+
     routes.MapGet(string.Empty, Index);
     routes.MapGet("/search", Search);
     routes.MapGet("/new", New);
@@ -36,15 +36,13 @@ public static partial class Routes
       : Views._Frame.Create(model);
   }
 
-  private static RazorSlice<IEnumerable<string>> Search(string? query, [FromServices] ICooklogDatabase work)
+  private static RazorSlice<IEnumerable<Ingredient>> Search(string? query, [FromServices] ICooklogDatabase work)
   {
-    var names = string.IsNullOrWhiteSpace(query)
+    var ingredients = string.IsNullOrWhiteSpace(query)
       ? []
-      : work.IngredientRepository.FindByName(query.Trim())
-          .Select(ingredient => ingredient.Name);
+      : work.IngredientRepository.FindByName(query.Trim());
 
-    return Shared.Views._SearchResults.Create(names);
-
+    return Views._SearchResults.Create(ingredients);
   }
 
   private static RazorSlice<NewModel> New(
@@ -120,13 +118,13 @@ public static partial class Routes
     {
       IngredientId = ingredientId,
       Name = name,
-      CreatedAt = createdAt, 
+      CreatedAt = createdAt,
       UpdatedAt = DateTime.Now,
     };
 
     work.IngredientRepository.Update(ingredient);
     work.Commit();
-    
+
     return Results.Redirect($"/{user.UserId}/ingredients");
   }
 
@@ -144,7 +142,7 @@ public static partial class Routes
 
     work.IngredientRepository.Remove(ingredientId);
     work.Commit();
-    
+
     return Results.Redirect($"/{user.UserId}/ingredients");
   }
 

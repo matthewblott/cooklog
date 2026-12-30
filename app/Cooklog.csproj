@@ -15,12 +15,7 @@
 
     <DefaultItemExcludes>
       $(DefaultItemExcludes);
-      <!-- Features/Account/**; -->
-      <!-- Features/Categories/**; -->
-      <!-- Features/Ingredients/**; -->
-      <!-- Features/Recipes/**; -->
-      <!-- Features/RecipeCategories/**; -->
-      <!-- Features/RecipeItems/**; -->
+      <!-- Features/Foo/**; -->
     </DefaultItemExcludes>
   </PropertyGroup>
 

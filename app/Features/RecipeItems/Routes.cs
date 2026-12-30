@@ -7,6 +7,7 @@ using Cooklog.Data;
 using Features.RecipeItems.Data;
 using Features.RecipeItems.Models;
 using Services;
+using Cooklog.Features.Ingredients.Data;
 
 public static partial class Routes
 {
@@ -63,6 +64,9 @@ public static partial class Routes
     return Views.New.Create(model);
   }
 
+  // Todo:
+  // public record IngredientForm(int RecipeId, int? IngredientId, double? Quantity, string? Unit);
+  // app.MapPost("/ingredients", ([FromForm] IngredientForm input)
   private static IResult Create(
     IFormCollection form,
     HttpContext context,
@@ -75,17 +79,25 @@ public static partial class Routes
       return Results.BadRequest();
     }
 
-    var recipeId = int.Parse(form["RecipeId"].ToString().Trim());
-    var ingredientId = int.Parse(form["IngredientId"].ToString().Trim());
-    var quantity = double.TryParse(form["Quantity"].ToString().Trim(), out var q) ? q : (double?)null;
-    var unit = form["Unit"].ToString().Trim();
+    var recipeId = form.Get<int>("RecipeId");
+    var ingredientId = form.Get<int>("IngredientId");
+    var quantity = form.Get<double>("Quantity");
+    var unit = form.GetString("Unit");
+    var ingredientName = form.GetString("IngredientName");
+
+    if(ingredientId == 0)
+    {
+      var ingredient = new Ingredient { Name = ingredientName, DefaultUnit = unit, };
+      var returnValue = work.IngredientRepository.Add(ingredient);
+      ingredientId = Convert.ToInt32(returnValue);
+    }
 
     var recipeItem = new RecipeItem
     {
       RecipeId = recipeId,
       IngredientId = ingredientId,
       Quantity = quantity,
-      Unit = string.IsNullOrEmpty(unit) ? null : unit,
+      Unit = unit,
     };
 
     work.RecipeItemRepository.Add(recipeItem);
@@ -94,18 +106,22 @@ public static partial class Routes
     return Results.Redirect($"{context.ItemsPath()}");
   }
 
-  private static RazorSlice<EditModel> Edit(
+  private static RazorSlice<NewModel> Edit(
     int recipeItemId,
     HttpContext context,
     IAntiforgery antiforgery,
     [FromServices] ICooklogDatabase work)
   {
     var recipeItem = work.RecipeItemRepository.Find(recipeItemId)!;
-    var model = new EditModel
+    var ingredientName = work.IngredientRepository.Find(recipeItem.IngredientId)?.Name ?? string.Empty;
+
+    var model = new NewModel 
     {
       RecipeItem = recipeItem,
       Tokens = antiforgery.GetAndStoreTokens(context),
+      IngredientName = ingredientName,
     };
+    
 
     return Views.Edit.Create(model);
   }
@@ -123,11 +139,11 @@ public static partial class Routes
       return Results.BadRequest();
     }
 
-    var recipeId = int.Parse(form["RecipeId"].ToString().Trim());
-    var ingredientId = int.Parse(form["IngredientId"].ToString().Trim());
-    var quantity = double.TryParse(form["Quantity"].ToString().Trim(), out var q) ? q : (double?)null;
-    var unit = form["Unit"].ToString().Trim();
-    var createdAt = Convert.ToDateTime(form["CreatedAt"].ToString().Trim());
+    var recipeId = form.Get<int>("RecipeId");
+    var ingredientId = form.Get<int>("IngredientId");
+    var quantity = form.Get<double>("Quantity");
+    var unit = form.GetString("Unit");
+    var createdAt = form.Get<DateTime>("CreatedAt"); 
 
     var recipeItem = new RecipeItem
     {
@@ -135,7 +151,7 @@ public static partial class Routes
       RecipeId = recipeId,
       IngredientId = ingredientId,
       Quantity = quantity,
-      Unit = string.IsNullOrEmpty(unit) ? null : unit,
+      Unit = unit,
       CreatedAt = createdAt, 
       UpdatedAt = DateTime.Now,
     };
@@ -143,7 +159,7 @@ public static partial class Routes
     work.RecipeItemRepository.Update(recipeItem);
     work.Commit();
     
-    return Results.Redirect($"{context.ItemsPath()}/{recipeItemId}");
+    return Results.Redirect(context.ItemsPath());
   }
 
   private static IResult Delete(
