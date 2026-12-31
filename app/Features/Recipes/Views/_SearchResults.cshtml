@@ -1,0 +1,8 @@
+@inherits RazorSlice<IEnumerable<Recipe>>
+
+@foreach (var recipe in Model)
+{
+  <li role="presentation">
+    <a role="option" href="/@CurrentUser.UserId/recipes/@recipe.RecipeId">@recipe.RecipeName</a>
+  </li> 
+}

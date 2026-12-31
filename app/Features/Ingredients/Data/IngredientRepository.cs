@@ -13,7 +13,7 @@ public class IngredientRepository(IDbTransaction transaction) :
 {
   public IEnumerable<Ingredient> FindByName(string name) =>
     Query(
-      $"select {string.Join(",", Ingredient.Columns)} from {Ingredient.TableName} where Name Like @name",
+      $"select {string.Join(",", Ingredient.Columns)} from {Ingredient.TableName} where Name like @name",
       Ingredient.Read,
       cmd => cmd.AddParam("@name", $"%{name}%"));
 }

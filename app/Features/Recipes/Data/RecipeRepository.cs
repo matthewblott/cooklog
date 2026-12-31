@@ -5,18 +5,18 @@ using Cooklog.Data;
 
 public interface IRecipeRepository : IRepositoryBase<Recipe>
 {
-  Recipe? FindByName(string recipeName);
+  IEnumerable<Recipe> FindByName(string recipeName);
   IEnumerable<Recipe> FindByCategoryId(int categoryId);
 }
 
 public class RecipeRepository(IDbTransaction transaction) :
   RepositoryBase<Recipe>(transaction), IRecipeRepository
 {
-  public Recipe? FindByName(string recipeName) =>
+  public IEnumerable<Recipe> FindByName(string recipeName) =>
     Query(
-      $"select {string.Join(",", Recipe.Columns)} from {Recipe.TableName} where RecipeName = @recipeName",
+      $"select {string.Join(",", Recipe.Columns)} from {Recipe.TableName} where RecipeName like @recipeName",
       Recipe.Read,
-      cmd => cmd.AddParam("@recipeName", recipeName)).FirstOrDefault();
+      cmd => cmd.AddParam("@recipeName", $"%{recipeName}%"));
 
   public IEnumerable<Recipe> FindByCategoryId(int categoryId) =>
     Query(

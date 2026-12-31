@@ -1,8 +1,64 @@
 @inherits RazorSlice<PagedResult<Recipe>>
-
 @implements IUsesLayout<_AppLayout, string>
 
 @using Cooklog.Features.Recipes.Views;
+
+<style>
+
+  search {
+    display: block;
+    position: relative;
+  }
+
+  search ul {
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: Canvas;
+    border: 1px solid;
+  }
+
+  /*
+  search li {
+    padding: 0.5rem;
+    cursor: pointer;
+  }
+
+  search li:hover,
+  search li[aria-selected="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+  */
+
+  search a {
+    display: block;
+    padding: 0.5rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  search a:hover,
+  search a[aria-selected="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+</style>
+
+<search
+  data-controller="autocomplete"
+  data-autocomplete-url-value="/@CurrentUser.UserId/recipes/search"
+  data-autocomplete-query-param-value="query"
+  data-autocomplete-min-length-value="2"
+  role="combobox"
+>
+  <input autocomplete="off" data-autocomplete-target="input" placeholder="Search for a recipe" type="search">
+  <ul role="listbox" data-autocomplete-target="results" hidden></ul>
+</search>
 
 <section id="recipes_element">
   @await RenderPartialAsync(_RecipePage.Create(Model))

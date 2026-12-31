@@ -15,6 +15,7 @@ public static partial class Routes
     var routes = app.MapGroup(string.Empty);
     
     routes.MapGet("/recipes", Index);
+    routes.MapGet("/recipes/search", Search);
     routes.MapGet("/recipes/new", New);
     routes.MapPost("/recipes", Create);
     routes.MapGet("/recipes/{recipeId}", Edit);
@@ -33,6 +34,15 @@ public static partial class Routes
     return turboFrame is null
       ? Views.Index.Create(model)
       : Views._Frame.Create(model);
+  }
+
+  private static RazorSlice<IEnumerable<Recipe>> Search(string? query, [FromServices] ICooklogDatabase work)
+  {
+    var recipes = string.IsNullOrWhiteSpace(query)
+      ? []
+      : work.RecipeRepository.FindByName(query.Trim());
+
+    return Views._SearchResults.Create(recipes);
   }
 
   private static RazorSlice<NewModel> New(

@@ -9,11 +9,40 @@
   }
 }
 
+<style>
+  search {
+    display: block;
+    position: relative;
+  }
+
+  search ul {
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: Canvas;
+    border: 1px solid;
+  }
+
+  search li {
+    padding: 0.5rem;
+    cursor: pointer;
+  }
+
+  search li:hover,
+  search li[aria-selected="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+</style>
+
 <form action="@itemsPath" method="post" id="save-recipe-item-form" data-controller="after-select">
   <input type="hidden" name="@Model.Tokens.FormFieldName" value="@Model.Tokens.RequestToken">
   <input type="hidden" name="RecipeId" value="@Model.RecipeItem.RecipeId">
   
-  @if(isEdit == true) {
+  @if(isEdit) {
     <input type="hidden" name="_method" value="PUT">
     <input type="hidden" name="RecipeItemId" value="@Model.RecipeItem.RecipeItemId">
     <input type="hidden" name="CreatedAt" value="@Model.RecipeItem.CreatedAt">
